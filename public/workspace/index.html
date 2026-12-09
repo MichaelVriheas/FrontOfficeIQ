@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121815">
+  <title>Workspace · FrontOfficeIQ</title>
+  <link rel="icon" href="/assets/mark.png" type="image/png">
+  <link rel="stylesheet" href="/workspace/terminal.css">
+  <script type="module" src="/workspace/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to research</a>
+  <div class="terminal">
+    <aside class="sidebar">
+      <a href="/" class="brand"><img src="/assets/mark.png" alt="" width="30" height="30">FrontOffice<span>IQ</span></a>
+      <nav aria-label="Workspace navigation">
+        <div class="nav-group"><p>Workspace</p><button data-view="overview">◫ <span>Overview</span></button><button data-view="saved">▤ <span>Saved work</span></button></div>
+        <div class="nav-group"><p>Player analytics</p><button data-view="players">⌕ <span>Player database</span></button><button data-view="compare">⇄ <span>Player comparison</span></button><button data-view="valuation">◇ <span>Valuation lab</span></button></div>
+        <div class="nav-group"><p>Baseball operations</p><button data-view="clubs">▦ <span>Franchise explorer</span></button><button data-view="scenario">♧ <span>Lineup and moves</span></button><button data-view="finance">$ <span>Payroll and contracts</span></button></div>
+        <div class="nav-group"><p>Resources</p><button data-view="sources">▧ <span>Data and methods</span></button><button data-view="account">○ <span>Account</span></button></div>
+      </nav>
+      <p class="sidebar-source"><span></span> SABR Lahman <span id="sidebar-release">2025</span></p>
+    </aside>
+    <div class="main-column">
+      <header class="top">
+        <button class="search-launch" data-action="global-search"><span aria-hidden="true">⌕</span> <span>Search players and clubs</span><kbd>/</kbd></button>
+        <div class="top-controls">
+          <label>Season <select id="season-select" aria-label="Season"></select></label>
+          <button id="top-club" data-view="club" hidden></button>
+          <button id="account-shortcut" data-view="account" aria-label="Account">Account</button>
+        </div>
+      </header>
+      <main class="content" id="view" tabindex="-1"><p role="status">Loading FrontOfficeIQ…</p></main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="modal-title"><h2 id="dialog-title"></h2><button data-action="close-dialog" aria-label="Close dialog">×</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
