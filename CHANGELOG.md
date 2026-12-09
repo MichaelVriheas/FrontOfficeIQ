@@ -1,5 +1,9 @@
 # Changelog
 
+## Public workspace
+
+- Opened the workspace directly and moved saved work and preferences into the current browser.
+
 ## 0.1.0
 
 - Preserved the original roster-room checkpoint locally and kept Michael's three course statements verbatim.

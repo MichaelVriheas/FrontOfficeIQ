@@ -6,6 +6,6 @@ A local Chromium run searched 2025 and 1927, opened a career profile, saved and 
 
 The SABR build verified 155 season files, 21,227 distinct player IDs and 30 latest-season clubs. Representative checks matched Aaron Judge's 2025 53 HR and .331 AVG, Tarik Skubal's 2025 241 SO and 2.21 ERA, and Babe Ruth's 1927 60 HR.
 
-Live OAuth onboarding and actual user feedback are separate from local verification. Michael's own observations belong in the public “Did it work?” section after a tester uses the site.
+The public workspace uses local browser storage. Historical API checks apply to the previous account-based release. Actual user feedback is separate from developer verification. Michael's own observations belong in the public “Did it work?” section after a tester uses the site.
 
 [MLB 2025 awards](https://www.mlb.com/awards/2025) · [MLB Yankees season home-run records](https://www.mlb.com/stats/new-york-yankees/home-runs/all-time-by-season)

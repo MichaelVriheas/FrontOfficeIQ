@@ -8,7 +8,6 @@
   <title>FrontOfficeIQ · MLB operations workspace</title>
   <link rel="icon" href="./assets/mark.png" type="image/png">
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./landing.js"></script>
 </head>
 <body>
   <a class="skip" href="#solution">Skip to the solution</a>
@@ -56,13 +55,12 @@
             <p>Compare players across seasons, explore all 30 organizations and save your own lineup, transaction and payroll scenarios.</p>
           </div>
           <div class="access">
-            <a class="button primary" id="sign-in" href="/api/auth/signin?callbackUrl=%2Fworkspace%2F" hidden>Create account or sign in</a>
-            <a class="button primary" id="open-workspace" href="/workspace/" hidden>Open workspace</a>
-            <p class="small" id="access-status" role="status">Checking account access…</p>
+            <a class="button primary" id="open-workspace" href="/workspace/">Open workspace</a>
+            <p class="small">Saved work stays in this browser.</p>
             <noscript>Enable JavaScript to use the interactive workspace.</noscript>
           </div>
         </div>
-        <p class="solution-source">Historical data from the <a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a> through 2025. <a href="/privacy.html">Privacy and account information</a></p>
+        <p class="solution-source">Historical data from the <a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a> through 2025. <a href="/privacy.html">Privacy and browser storage</a></p>
       </section>
       <section class="testing" id="testing" aria-labelledby="testing-title">
         <h2 id="testing-title">Did it work?</h2>
