@@ -21,7 +21,14 @@ The public home page loads before sign-in is configured. Use a Google OAuth web 
 
 The `frontofficeiq` Worker config binds the production D1 database. The initial schema is available as a repeatable migration. For a fresh database, create it on the Free plan, use its ID in `wrangler.jsonc` and run `npx wrangler d1 migrations apply frontofficeiq --remote`. Link the GitHub repository under the Worker's Builds settings. Set the build command to `npm run data` and the deploy command to `npx wrangler deploy`. To deploy from a workstation, run the build before `npm run deploy`.
 
-Add `AUTH_SECRET`, `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` as Worker secrets. The production Google OAuth web client needs the exact callback at `https://frontofficeiq.michaelvriheas.workers.dev/api/auth/callback/google`. Use an external OAuth audience with basic identity scopes and publish it so instructors can sign in. Test a fresh account before announcing the workspace.
+Add `AUTH_SECRET` and either provider's credentials as Worker secrets. Register the provider app with the homepage URL and exact callback.
+
+| Provider | Worker secrets | Callback path |
+| --- | --- | --- |
+| GitHub | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | `/api/auth/callback/github` |
+| Google | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | `/api/auth/callback/google` |
+
+Use `https://frontofficeiq.michaelvriheas.workers.dev` as the production origin. GitHub requests profile and email scopes only. For Google, use an external OAuth audience and publish it so instructors can sign in. Test a fresh account before announcing the workspace.
 
 ## Coverage
 
