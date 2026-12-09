@@ -1,3 +1,4 @@
+import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, transactionStatus } from './analysis.mjs';
 import { clubView, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, playerProfile, valuationView } from './research.mjs';
 import { draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView } from './scenarios.mjs';
@@ -5,7 +6,7 @@ import { resources } from './resources.mjs';
 import { button, download, fold, h, heading, metrics, n, option, playerButton, usd } from './ui.mjs';
 
 const $ = selector => document.querySelector(selector);
-const views = new Set(['overview', 'saved', 'players', 'compare', 'valuation', 'clubs', 'club', 'scenario', 'finance', 'sources', 'account']);
+const views = new Set(['overview', 'saved', 'players', 'compare', 'valuation', 'clubs', 'club', 'scenario', 'finance', 'sources', 'settings']);
 const DB = defaults();
 const comparisonColumns = {
   bat: BAT_METRICS.filter(([key]) => ['pa', 'hr', 'avg', 'obp', 'slg', 'ops', 'iso'].includes(key)).map(([key]) => key),
@@ -13,29 +14,19 @@ const comparisonColumns = {
 };
 const dataCache = new Map();
 const working = new Map();
-let index, season, team, me, seasonRequest, profileRequest, toastTimer;
+let index, season, team, seasonRequest, profileRequest, toastTimer;
 let view = 'overview', entries = new Map(), compare = [], compareRole = 'bat', compareEntry;
 let model = defaultModel('bat'), modelEntry, ranks = null;
 let activeProfile, activeScenario;
 const dialog = $('#dialog');
 const content = $('#view');
 
-async function request(path, init) {
-  const response = await fetch(path, init);
-  if (response.status === 401) {
-    location.replace('/#solution');
-    throw new Error('Your session expired. Sign in again.');
-  }
-  if (!response.ok) {
-    const { error } = await response.json().catch(() => ({}));
-    throw new Error(error ?? 'FrontOfficeIQ could not load that request.');
-  }
-  return response.json();
-}
-
 function data(path) {
   if (!dataCache.has(path)) {
-    const result = request('/baseball/' + path + '.json').catch(error => { dataCache.delete(path); throw error; });
+    const result = fetch('/baseball/' + path + '.json').then(response => {
+      if (!response.ok) throw new Error('FrontOfficeIQ could not load the baseball data.');
+      return response.json();
+    }).catch(error => { dataCache.delete(path); throw error; });
     dataCache.set(path, result);
     if (dataCache.size > 14) dataCache.delete(dataCache.keys().next().value);
   }
@@ -125,7 +116,7 @@ function updateDatabase() {
 }
 
 function dashboard() {
-  const recent = [...entries.values()].filter(e => e.kind === 'scenario').slice(0, 4);
+  const recent = [...entries.values()].filter(e => e.kind === 'scenario').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
   const watched = watchlist().slice(0, 6);
   const leaders = [...season.teams].filter(t => (t.w ?? 0) + (t.l ?? 0) > 0)
     .sort((a, b) => b.w / (b.w + b.l) - a.w / (a.w + a.l)).slice(0, 6);
@@ -158,23 +149,21 @@ function savedView() {
         button('open-entry', 'Open', e.id) + button('delete-entry', 'Delete', e.id) + '</li>').join('') + '</ul>' :
         '<p class="empty">Nothing saved yet.</p>') + '</section>';
   };
-  return heading('Saved work', 'Your saved work is available when you sign in on another device.') +
+  return heading('Saved work', 'Your work is saved in this browser.') +
     '<div class="grid">' + group('scenario', 'Scenarios') + group('comparison', 'Comparisons') + group('model', 'Valuation models') + '</div>' +
     '<section class="panel"><h2>Watchlist</h2>' + (watchlist().length ?
       '<ul class="rows">' + watchlist().map(id => '<li><span>' + playerButton({ id, name: byName(id) }) + '</span>' +
         button('watch-player', 'Remove', id) + '</li>').join('') + '</ul>' : '<p class="empty">No watched players yet.</p>') + '</section>';
 }
 
-function accountView() {
+function settingsView() {
   const pref = entries.get('preferences')?.payload.theme ?? 'dark';
-  return heading('Account', 'Manage preferences, download saved work or close your FrontOfficeIQ account.') +
-    '<div class="grid"><section class="panel"><h2>Profile</h2><p>' + h(me.name || 'Signed-in user') + '</p><p class="muted">' + h(me.email) +
-    '</p><div class="form-actions"><a class="button" href="/api/auth/signout?callbackUrl=%2F">Sign out</a>' +
-    '<a class="button" href="/privacy.html">Privacy</a></div></section>' +
-    '<section class="panel"><h2>Preferences</h2><label>Theme<select id="theme-select">' + option('dark', 'Dark', pref) +
-    option('light', 'Light', pref) + '</select></label></section>' +
-    '<section class="panel"><h2>Data controls</h2><div class="actions"><a class="button" href="/api/account/export">Export my data</a>' +
-    button('delete-account-dialog', 'Delete account', '', 'danger') + '</div></section></div>';
+  return heading('Settings', 'Set your theme and manage work saved in this browser.') +
+    '<div class="grid"><section class="panel"><h2>Preferences</h2><label>Theme<select id="theme-select">' +
+    option('dark', 'Dark', pref) + option('light', 'Light', pref) + '</select></label></section>' +
+    '<section class="panel"><h2>Browser storage</h2><div class="actions">' +
+    button('export-workspace', 'Export saved work') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
+    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>';
 }
 
 function render() {
@@ -198,17 +187,14 @@ function render() {
     case 'scenario': { const s = currentScenario(); content.innerHTML = scenarioView(season, team, s.payload, s.entry); break; }
     case 'finance': { const s = currentScenario(); content.innerHTML = financeView(team, s.payload, s.entry); break; }
     case 'sources': content.innerHTML = resources(index); break;
-    case 'account': content.innerHTML = accountView(); break;
+    case 'settings': content.innerHTML = settingsView(); break;
   }
 }
 
-async function save(kind, payload, existing, id = existing?.id ?? crypto.randomUUID()) {
-  const result = await request('/api/entries/' + id, {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ kind, payload, revision: existing?.revision ?? 0 }),
-  });
-  entries.set(id, result);
-  return result;
+function save(kind, payload, existing, id = existing?.id ?? crypto.randomUUID()) {
+  const result = saveWorkspaceEntry(id, kind, payload, existing?.revision ?? 0);
+  entries = result.entries;
+  return result.entry;
 }
 
 async function toggleWatch(id) {
@@ -310,7 +296,7 @@ async function saveScenario(copy) {
   if (copy) current.payload.name = (current.payload.name.slice(0, 72) + ' copy').slice(0, 80);
   current.entry = await save('scenario', current.payload, copy ? null : current.entry);
   render();
-  toast('Scenario saved to your account.');
+  toast('Scenario saved in this browser.');
 }
 
 function openDraft(initial) {
@@ -431,10 +417,9 @@ const actions = {
     openDialog('Delete saved ' + e.kind, '<p>' + h(e.payload.name) + ' will be removed from your saved work.</p><div class="form-actions">' +
       button('confirm-delete-entry', 'Delete saved entry', id, 'danger') + '</div>');
   },
-  'confirm-delete-entry': async id => {
+  'confirm-delete-entry': id => {
     const entry = entries.get(id);
-    await request('/api/entries/' + id, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision: entry.revision }) });
-    entries.delete(id);
+    entries = deleteWorkspaceEntry(id, entry.revision);
     for (const draft of working.values()) if (draft.entry?.id === id) draft.entry = null;
     if (compareEntry?.id === id) compareEntry = null;
     if (modelEntry?.id === id) modelEntry = null;
@@ -442,8 +427,28 @@ const actions = {
     render();
     toast('Saved entry deleted.');
   },
-  'delete-account-dialog': () => openDialog('Delete your account', '<form id="delete-account"><p>Your FrontOfficeIQ account, active sessions and saved work will be deleted. Type DELETE to confirm.</p>' +
-    '<label>Confirmation<input name="confirmation" required pattern="DELETE"></label><div class="form-actions"><button class="danger">Permanently delete account</button></div></form>'),
+  'export-workspace': () => {
+    const saved = [...loadWorkspace().values()];
+    download('frontofficeiq-workspace.json', JSON.stringify({ version: 1, entries: saved }, null, 2), 'application/json');
+  },
+  'clear-workspace-dialog': () => openDialog('Clear saved work',
+    '<p>This will remove FrontOfficeIQ scenarios, comparisons, models, your watchlist and your theme from this browser.</p>' +
+    '<div class="form-actions">' + button('clear-workspace', 'Clear saved work', '', 'danger') + '</div>'),
+  'clear-workspace': () => {
+    clearWorkspace();
+    entries.clear();
+    working.clear();
+    activeScenario = null;
+    compare = [];
+    compareEntry = null;
+    model = defaultModel('bat');
+    modelEntry = null;
+    ranks = null;
+    settingAction('dark');
+    closeDialog();
+    render();
+    toast('Saved work cleared from this browser.');
+  },
 };
 
 document.addEventListener('click', async event => {
@@ -506,7 +511,7 @@ document.addEventListener('change', async event => {
 
 document.addEventListener('submit', async event => {
   const form = event.target;
-  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save', 'delete-account'].includes(form.id)) return;
+  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save'].includes(form.id)) return;
   event.preventDefault();
   const submit = event.submitter;
   if (submit) submit.disabled = true;
@@ -518,7 +523,7 @@ document.addEventListener('submit', async event => {
       currentScenario().payload.drafts.push(draft);
       closeDialog();
       render();
-      toast('Transaction draft added. Save the scenario to keep it in your account.');
+      toast('Transaction draft added. Save the scenario to keep it in this browser.');
     }
     if (form.id === 'model-form') {
       const next = readModel();
@@ -537,11 +542,6 @@ document.addEventListener('submit', async event => {
       closeDialog();
       toast('Comparison saved.');
     }
-    if (form.id === 'delete-account') {
-      await request('/api/account', { method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirmation: new FormData(form).get('confirmation') }) });
-      location.replace('/');
-    }
   } catch (error) { toast(error.message); }
   finally { if (submit) submit.disabled = false; }
 });
@@ -555,15 +555,14 @@ document.addEventListener('keydown', event => {
 
 async function start() {
   try {
-    [me, index] = await Promise.all([request('/api/me'), data('index'), request('/api/entries').then(work => {
-      entries = new Map(work.map(entry => [entry.id, entry]));
-    })]);
+    index = await data('index');
+    try { entries = loadWorkspace(); } catch (error) { toast(error.message); }
     settingAction(entries.get('preferences')?.payload.theme);
     $('#sidebar-release').textContent = index.release;
     $('#season-select').innerHTML = [...index.seasons].reverse().map(year => option(year, year, index.seasons.at(-1))).join('');
     await selectSeason(index.seasons.at(-1), 'SFN');
     const initial = location.hash.slice(1);
-    open(views.has(initial) ? initial : 'overview', false);
+    open(initial === 'account' ? 'settings' : views.has(initial) ? initial : 'overview', false);
   } catch (error) {
     content.innerHTML = '<p role="alert">' + h(error.message) + '</p><div class="form-actions"><a class="button" href="/">Return home</a></div>';
   }
