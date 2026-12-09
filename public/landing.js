@@ -18,8 +18,8 @@ async function initialize() {
     } else {
       signIn.hidden = false;
       status.textContent = state === 'error'
-        ? 'Sign-in did not complete. Please try again with a verified Google account.'
-        : 'Create a free account or sign in with a verified Google account.';
+        ? 'Sign-in did not complete. Please try again using a provider account with a verified email.'
+        : 'A free account is required to open the workspace.';
     }
   } catch {
     status.textContent = 'Account access is temporarily unavailable.';

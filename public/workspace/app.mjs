@@ -475,7 +475,7 @@ document.addEventListener('change', async event => {
     if (t.id === 'season-select') {
       try { await selectSeason(Number(t.value)); } catch (error) { t.value = season.year; throw error; }
     }
-    if (t.form?.id === 'player-filters') updatePlayerFilters(t.form);
+    if (t.form?.id === 'player-filters' && t.name !== 'query') updatePlayerFilters(t.form);
     if (t.dataset.dbColumn) { toggleColumn(DB.columns, DB.role, t.dataset.dbColumn, t.checked); updateDatabase(); }
     if (t.dataset.compareColumn) {
       toggleColumn(comparisonColumns, compareRole, t.dataset.compareColumn, t.checked);

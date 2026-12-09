@@ -1,5 +1,6 @@
 import { Auth } from '@auth/core';
 import Google from '@auth/core/providers/google';
+import GitHub from '@auth/core/providers/github';
 import { D1Adapter } from '@auth/d1-adapter';
 import { validEntry, validId } from './validation.mjs';
 
@@ -9,8 +10,44 @@ const JSON_HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'n
 const json = (value, status = 200) => Response.json(value, { status, headers: JSON_HEADERS });
 const fail = (error, status) => json({ error }, status);
 
+function githubProfile({ tokens, provider }) {
+  const headers = { Authorization: 'Bearer ' + tokens.access_token, 'User-Agent': 'FrontOfficeIQ' };
+  return Promise.all([
+    fetch(provider.userinfo.url, { headers }),
+    fetch('https://api.github.com/user/emails', { headers }),
+  ]).then(async ([account, emails]) => {
+    if (!account.ok || !emails.ok) throw new Error('GitHub identity verification failed');
+    const [profile, addresses] = await Promise.all([account.json(), emails.json()]);
+    const verified = addresses.find(item => item.primary && item.verified);
+    return { ...profile, email: verified?.email ?? null, email_verified: Boolean(verified) };
+  });
+}
+
+function providers(env) {
+  const enabled = [];
+  if (env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET) enabled.push(Google({
+    clientId: env.AUTH_GOOGLE_ID,
+    clientSecret: env.AUTH_GOOGLE_SECRET,
+    checks: ['pkce', 'state', 'nonce'],
+    authorization: { params: { scope: 'openid email profile' } },
+    account: () => ({}),
+    profile(p) { return { id: p.sub, name: p.name ?? null, email: p.email, image: null }; },
+  }));
+  if (env.AUTH_GITHUB_ID && env.AUTH_GITHUB_SECRET) enabled.push(GitHub({
+    clientId: env.AUTH_GITHUB_ID,
+    clientSecret: env.AUTH_GITHUB_SECRET,
+    checks: ['pkce', 'state'],
+    userinfo: { url: 'https://api.github.com/user', request: githubProfile },
+    account: () => ({}),
+    profile(p) { return { id: String(p.id), name: p.name ?? p.login ?? null, email: p.email, image: null }; },
+  }));
+  return enabled;
+}
+
 function configured(env) {
-  return Boolean(env.DB && env.AUTH_SECRET?.length >= 32 && env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET);
+  return Boolean(env.DB && env.AUTH_SECRET?.length >= 32 && (
+    (env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET) || (env.AUTH_GITHUB_ID && env.AUTH_GITHUB_SECRET)
+  ));
 }
 
 function config(env) {
@@ -21,17 +58,10 @@ function config(env) {
     secret: env.AUTH_SECRET,
     session: { strategy: 'database', maxAge: 30 * 86400, updateAge: 86400 },
     pages: { error: '/?auth=error#solution' },
-    providers: [Google({
-      clientId: env.AUTH_GOOGLE_ID,
-      clientSecret: env.AUTH_GOOGLE_SECRET,
-      checks: ['pkce', 'state', 'nonce'],
-      authorization: { params: { scope: 'openid email profile' } },
-      account: () => ({}),
-      profile(p) { return { id: p.sub, name: p.name ?? null, email: p.email, image: null }; },
-    })],
+    providers: providers(env),
     callbacks: {
       signIn({ account, profile }) {
-        return account?.provider === 'google' && profile?.email_verified === true && Boolean(profile.email);
+        return ['github', 'google'].includes(account?.provider) && profile?.email_verified === true && Boolean(profile.email);
       },
       session({ session, user }) {
         return { user: { id: user.id, name: user.name, email: user.email }, expires: session.expires };
