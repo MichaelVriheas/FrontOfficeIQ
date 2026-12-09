@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122f2b">
+  <meta name="description" content="Research MLB players, compare franchises and save roster and payroll scenarios.">
+  <title>FrontOfficeIQ · MLB operations workspace</title>
+  <link rel="icon" href="./assets/mark.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./landing.js"></script>
+</head>
+<body>
+  <a class="skip" href="#solution">Skip to the solution</a>
+  <header class="topbar">
+    <div class="frame masthead">
+      <a class="wordmark" href="./" aria-label="FrontOfficeIQ home"><span class="mark" aria-hidden="true"></span>FrontOffice<span class="iq">IQ</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#solution">Workspace</a>
+        <a href="#testing">Course project</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="frame hero-inner">
+        <p class="eyebrow light"><span class="diamond"></span> MLB baseball operations</p>
+        <h1 id="hero-title">FrontOffice<span>IQ</span></h1>
+        <section id="problem" aria-labelledby="problem-title">
+          <h2 class="eyebrow light" id="problem-title">The problem</h2>
+          <p class="hero-desc">There is a lack of free-to-use applications that offer a workspace for aspiring baseball operations professionals to evaluate player value, make informed roster decisions, and explore financial and competitive hypotheticals within a centralized platform.</p>
+        </section>
+        <span class="photo-label">Oracle Park <span>/</span> San Francisco</span>
+      </div>
+    </section>
+
+    <div class="project-context">
+      <div class="frame brief-grid">
+        <section aria-labelledby="discovery-title">
+          <h2 id="discovery-title">How I found it</h2>
+          <p>I am a baseball fan with an interest in working in professional baseball operations. This being so, I am always researching different topics related to baseball and find it difficult to navigate between different applications. It is time consuming and can be inconvenient not having all the necessary information that I would want in one application.</p>
+        </section>
+        <section aria-labelledby="success-title">
+          <h2 id="success-title">What "fixed" looks like</h2>
+          <p>I will know that my problem is solved when I have created a free-to-use application that displays relevant player, roster, and financial information in one centralized platform. I want this application to help its users spend less time gathering data and more time analyzing it.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="frame" id="solution">
+      <section class="solution-section" aria-labelledby="solution-title">
+        <div class="solution-main">
+          <div>
+            <h2 id="solution-title">MLB operations workspace</h2>
+            <p>Compare players across seasons, explore all 30 organizations and save your own lineup, transaction and payroll scenarios.</p>
+          </div>
+          <div class="access">
+            <a class="button primary" id="sign-in" href="/api/auth/signin?callbackUrl=%2Fworkspace%2F" hidden>Continue with Google</a>
+            <a class="button primary" id="open-workspace" href="/workspace/" hidden>Open workspace</a>
+            <p class="small" id="access-status" role="status">Checking account access…</p>
+            <noscript>Enable JavaScript to use the interactive workspace.</noscript>
+          </div>
+        </div>
+        <p class="solution-source">Historical data from the <a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a> through 2025. <a href="/privacy.html">Privacy and account information</a></p>
+      </section>
+      <section class="testing" id="testing" aria-labelledby="testing-title">
+        <h2 id="testing-title">Did it work?</h2>
+        <!-- Michael will supply his own observations after someone tries the tool. -->
+        <p>User testing is pending.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="frame foot"><a class="foot-brand" href="./">FrontOffice<i>IQ</i></a><span>Michael Vriheas <b>·</b> Gonzaga University <b>·</b> BMIS 235</span></div></footer>
+
+</body>
+</html>

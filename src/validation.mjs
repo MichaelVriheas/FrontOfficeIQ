@@ -1,0 +1,61 @@
+import { LINEUP_POSITIONS, MODEL_METRICS } from '../public/workspace/analysis.mjs';
+
+const string = (v, max, min = 0) => typeof v === 'string' && v.length >= min && v.length <= max;
+const integer = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
+const number = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
+const matches = (v, pattern) => typeof v === 'string' && pattern.test(v);
+const record = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const player = v => matches(v, /^[a-z0-9]{3,16}$/);
+const team = v => matches(v, /^[A-Z0-9]{2,4}$/);
+const season = v => integer(v, 1871, 2025);
+const name = v => string(v, 80, 1) && v.trim().length > 0;
+export const validId = v => matches(v, /^(watchlist|preferences|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/);
+
+function players(v, max) {
+  return Array.isArray(v) && v.length <= max && v.every(player) && new Set(v).size === v.length;
+}
+
+function weights(v, role) {
+  return record(v) && Object.keys(v).length <= 5 && Object.entries(v).every(
+    ([key, weight]) => Object.hasOwn(MODEL_METRICS[role], key) && integer(weight, 0, 100)
+  ) && Object.values(v).some(weight => weight > 0);
+}
+
+function lineup(rows) {
+  return Array.isArray(rows) && rows.length === 9 && rows.every(row => record(row) &&
+    (row.id === '' || player(row.id)) && (row.position === '' || LINEUP_POSITIONS.includes(row.position)));
+}
+
+function draft(value) {
+  return record(value) && (value.player === '' || player(value.player)) &&
+    string(value.label, 80) && string(value.note, 1500) && (value.from === '' || team(value.from)) &&
+    (value.to === '' || team(value.to)) &&
+    ['trade', 'signing', 'release', 'assignment', 'extension', 'arbitration'].includes(value.kind);
+}
+
+function scenario(value) {
+  return season(value.season) && team(value.team) && lineup(value.lineup) &&
+    (value.pitcher === '' || player(value.pitcher)) && Array.isArray(value.drafts) && value.drafts.length <= 12 &&
+    value.drafts.every(draft) && record(value.finance) &&
+    [value.finance.budget, value.finance.base, value.finance.taxPayroll].every(v => v === null || integer(v, 0, 2e9)) &&
+    integer(value.finance.taxYear, 2022, 2026) && integer(value.finance.repeat, 1, 3) &&
+    number(value.finance.dollarsPerWar, 0, 100e6) && number(value.finance.discount, 0, 1) &&
+    Array.isArray(value.finance.contract) && value.finance.contract.length <= 20 &&
+    value.finance.contract.every(row => record(row) && integer(row.salary, 0, 2e9) && number(row.war, -30, 30));
+}
+
+export function validEntry(id, value) {
+  if (!validId(id) || !record(value) || !record(value.payload) || !integer(value.revision, 0, 2e9)) return false;
+  const p = value.payload;
+  if (id === 'watchlist') return value.kind === 'watchlist' && players(p.players, 150);
+  if (id === 'preferences') return value.kind === 'preferences' && ['light', 'dark'].includes(p.theme);
+  if (!name(p.name)) return false;
+  switch (value.kind) {
+    case 'comparison': return season(p.season) && players(p.players, 4) && p.players.length >= 2 && ['bat', 'pitch'].includes(p.role) &&
+      Array.isArray(p.columns) && p.columns.length <= 15 && p.columns.every(key => matches(key, /^[a-z0-9_]{1,12}$/));
+    case 'model': return ['bat', 'pitch'].includes(p.role) && integer(p.minimum, 0, 4000) &&
+      (p.position === '' || [...LINEUP_POSITIONS, 'P'].includes(p.position)) && weights(p.weights, p.role);
+    case 'scenario': return scenario(p);
+    default: return false;
+  }
+}
