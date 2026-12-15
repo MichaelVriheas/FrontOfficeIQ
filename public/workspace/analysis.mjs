@@ -104,6 +104,9 @@ export function transactionStatus(draft) {
   if (draft.kind === 'trade' && draft.from && draft.from === draft.to) {
     return { status: 'Invalid', reason: 'Choose two different clubs for a trade.' };
   }
+  if (draft.kind === 'trade' && draft.tradeOut?.some(id => draft.tradeIn?.includes(id))) {
+    return { status: 'Invalid', reason: 'A player cannot be included on both sides of a trade.' };
+  }
   const required = {
     trade: 'Assignment rights, consent and no-trade terms, transaction date, player status, and both clubs’ official roster records',
     signing: 'Free-agent eligibility, contract terms, applicable minimum salary, and the club’s official roster records',
