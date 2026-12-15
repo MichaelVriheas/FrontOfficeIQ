@@ -13,6 +13,8 @@ import tempfile
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
+import retrosheet
+
 RELEASE = "2025"
 COMMIT = "b5e7327707fff91ff3bdcbe1f6892c8c5015cf1d"
 ARCHIVE = f"https://codeload.github.com/corbtastik/lahman-baseball-db/zip/{COMMIT}"
@@ -24,7 +26,7 @@ LEAGUES = {"AL", "NL", "AA", "UA", "PL", "FL", "NA"}
 DIVISIONS = {"E": "East", "C": "Central", "W": "West"}
 POSITIONS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
 BAT_FIELDS = ("G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "BB", "SO", "HBP", "SH", "SF")
-PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "BFP")
+PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "HBP", "BFP")
 
 
 def integer(value):
@@ -43,16 +45,17 @@ def aggregate(rows, fields):
 
 
 def ratio(up, down):
-    return round(up / down, 5) if up is not None and down else None
+    return round(up / down, 5) if up is not None and down is not None and down > 0 else None
 
 
 def calculate_batting(rows):
-    b = aggregate(rows, BAT_FIELDS)
+    fields = BAT_FIELDS + (("PA",) if rows and "PA" in rows[0] else ())
+    b = aggregate(rows, fields)
     if b is None:
         return None
     result = {field.lower(): value for field, value in b.items()}
     if all(field in b for field in ("AB", "BB", "HBP", "SH", "SF")):
-        pa = b["AB"] + b["BB"] + b["HBP"] + b["SH"] + b["SF"]
+        pa = b.get("PA", b["AB"] + b["BB"] + b["HBP"] + b["SH"] + b["SF"])
         # Lahman does not separately supply catcher's interference.
         result.update(pa=pa, bb_rate=ratio(b["BB"], pa), k_rate=ratio(b.get("SO"), pa))
     if all(field in b for field in ("H", "AB")):
@@ -69,7 +72,13 @@ def calculate_batting(rows):
     return {key: value for key, value in result.items() if value is not None}
 
 
-def calculate_pitching(rows):
+def fip_component(totals):
+    if not totals or not all(field in totals for field in ("HR", "BB", "HBP", "SO", "IPouts")):
+        return None
+    return ratio(3 * (13 * totals["HR"] + 3 * (totals["BB"] + totals["HBP"]) - 2 * totals["SO"]), totals["IPouts"])
+
+
+def calculate_pitching(rows, constant=None):
     p = aggregate(rows, PITCH_FIELDS)
     if p is None:
         return None
@@ -81,6 +90,9 @@ def calculate_pitching(rows):
         result["whip"] = ratio(3 * (p["H"] + p["BB"]), outs)
     if "SO" in p and "BB" in p:
         result["kbb_rate"] = ratio(p["SO"] - p["BB"], p.get("BFP"))
+    component = fip_component(p)
+    if constant is not None and component is not None:
+        result["fip"] = round(component + constant, 5)
     return {key: value for key, value in result.items() if value is not None}
 
 
@@ -116,10 +128,11 @@ def identity(row):
     }
 
 
-def generate(archive, output):
+def generate(archive, output, retro_archive=None):
     teams = {}
     seasons = defaultdict(list)
     people = {}
+    retro_clubs = {}
     for row in read_csv(archive, "People.csv"):
         player_id = row["playerID"]
         if not re.fullmatch(r"[a-z0-9]{3,16}", player_id) or player_id in people:
@@ -141,6 +154,8 @@ def generate(archive, output):
         }
         teams[key] = team_record
         seasons[year].append(team_record)
+        if year == 2025:
+            retro_clubs[row["teamIDretro"]] = team_record
 
     data = defaultdict(lambda: {"bat": [], "pitch": [], "clubs": {}, "salary": {}})
     salaries = defaultdict(dict)
@@ -175,6 +190,26 @@ def generate(archive, output):
                     if count:
                         club[position] = club.get(position, 0) + count
 
+    if sorted(seasons) != list(range(1871, 2026)) or len(seasons[2025]) != 30:
+        raise ValueError("Unexpected Lahman season or franchise coverage")
+    observed_through = None
+    if retro_archive:
+        teams_2026, appearances, observed_through = retrosheet.load(retro_archive, read_csv, retro_clubs, people, data)
+        seasons[retrosheet.YEAR] = teams_2026
+        for team, dates in appearances.items():
+            dump(output / "appearances" / f"{retrosheet.YEAR}-{team}.json",
+                 {date: sorted(ids) for date, ids in sorted(dates.items())})
+
+    pitch_by_year = defaultdict(list)
+    for (year, _), entry in data.items():
+        pitch_by_year[year].extend(entry["pitch"])
+    fip_constants = {}
+    for year, rows in pitch_by_year.items():
+        totals = aggregate(rows, PITCH_FIELDS)
+        component = fip_component(totals)
+        if component is not None and "ER" in totals:
+            fip_constants[year] = ratio(27 * totals["ER"], totals["IPouts"]) - component
+
     careers = {}
     by_season = defaultdict(list)
     for (year, player_id), entry in sorted(data.items()):
@@ -187,13 +222,23 @@ def generate(archive, output):
             for position, count in positions.items():
                 position_counts[position] += count
         ordered = sorted(position_counts, key=lambda p: (-position_counts[p], POSITIONS.index(p)))
+        splits = {}
+        for team in entry["clubs"] if len(entry["clubs"]) > 1 else ():
+            splits[team] = {
+                "bat": calculate_batting([row for row in entry["bat"] if row["teamID"] == team]),
+                "pitch": calculate_pitching([row for row in entry["pitch"] if row["teamID"] == team], fip_constants.get(year)),
+            }
         stats = {
             "year": year, "clubs": {team: list(positions) for team, positions in entry["clubs"].items()},
             "positions": ordered,
             "bat": calculate_batting(entry["bat"]),
-            "pitch": calculate_pitching(entry["pitch"]),
+            "pitch": calculate_pitching(entry["pitch"], fip_constants.get(year)),
             "salary": entry["salary"],
         }
+        if splits:
+            stats["splits"] = splits
+        if entry.get("defense"):
+            stats["defense"] = entry["defense"]
         careers[player_id]["seasons"].append(stats)
         by_season[year].append({
             "id": player_id, "name": careers[player_id]["name"],
@@ -201,11 +246,13 @@ def generate(archive, output):
             **{key: value for key, value in stats.items() if key != "year"},
         })
 
-    if sorted(seasons) != list(range(1871, 2026)) or len(seasons[2025]) != 30:
-        raise ValueError("Unexpected season or franchise coverage")
     for year, records in sorted(seasons.items()):
         player_records = sorted(by_season[year], key=lambda p: (p["name"].casefold(), p["id"]))
-        dump(output / "season" / f"{year}.json", {"year": year, "teams": records, "players": player_records})
+        source = {"name": "SABR Lahman 2025", "release": "2026-01-02", "url": "https://sabr.org/lahman-database/"}
+        if year == retrosheet.YEAR:
+            source = {"name": "Retrosheet", "release": retrosheet.RELEASE, "url": "https://www.retrosheet.org/fall2026release.html",
+                      "notice": retrosheet.NOTICE, "through": observed_through}
+        dump(output / "season" / f"{year}.json", {"year": year, "source": source, "teams": records, "players": player_records})
     buckets = defaultdict(dict)
     search = []
     for player_id, record in careers.items():
@@ -222,26 +269,34 @@ def generate(archive, output):
     dump(output / "index.json", {
         "seasons": sorted(seasons), "release": RELEASE, "license": LICENSE, "dataVersion": COMMIT,
         "salarySeasons": sorted({year for year, _, _ in salaries}),
-        "franchises": sorted(seasons[2025], key=lambda team: team["name"]),
+        "franchises": sorted(seasons[max(seasons)], key=lambda team: team["name"]),
         "players": sorted(search, key=lambda p: (p[1].casefold(), p[0])),
     })
-    print(f"Built {len(seasons)} seasons, {len(careers)} players and {len(seasons[2025])} current franchises")
+    print(f"Built {len(seasons)} seasons, {len(careers)} players and {len(seasons[max(seasons)])} current franchises")
+
+
+def fetch(url, target):
+    with urlopen(Request(url, headers={"User-Agent": "FrontOfficeIQ data build"}), timeout=60) as response:
+        with target.open("wb") as file:
+            shutil.copyfileobj(response, file)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="Use a local copy of the pinned CSV archive")
+    parser.add_argument("--retrosheet-archive", type=Path, help="Use a local copy of the pinned Retrosheet CSV archive")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="frontofficeiq-") as tempdir:
         fetched = Path(tempdir) / "lahman.zip"
         if args.archive is None:
-            with urlopen(Request(ARCHIVE, headers={"User-Agent": "FrontOfficeIQ data build"}), timeout=60) as response:
-                with fetched.open("wb") as file:
-                    shutil.copyfileobj(response, file)
+            fetch(ARCHIVE, fetched)
+        retro_archive = args.retrosheet_archive or Path(tempdir) / "retrosheet.zip"
+        if args.retrosheet_archive is None:
+            fetch(retrosheet.URL, retro_archive)
         with ZipFile(args.archive or fetched) as archive:
             built = Path(tempdir) / "baseball"
-            generate(archive, built)
+            generate(archive, built, retro_archive)
         # Retain the prior build when source validation fails.
         args.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(built, args.output, dirs_exist_ok=True)
