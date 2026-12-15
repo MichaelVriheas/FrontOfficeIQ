@@ -426,10 +426,10 @@ const actions = {
     const d = currentScenario().payload.drafts[Number(value)];
     const result = transactionStatus(d);
     const sides = [[d.from, d.tradeOut], [d.to, d.tradeIn]].filter(([, players]) => players?.length)
-      .map(([club, players]) => '<p><strong>' + h(seasonTeam(club)?.name ?? club) + '</strong></p><ul>' +
-        players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul>').join('');
+      .map(([club, players]) => '<section class="trade-side"><h3>'+clubMark(club)+' '+h(seasonTeam(club)?.name ?? club)+'</h3><ul>' +
+        players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul></section>').join('');
     openDialog(d.label || (d.player ? byName(d.player) : 'Transaction draft'), '<p><strong>' + h(result.status) +
-      '</strong> · ' + h(result.reason) + '</p>' + sides + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>');
+      '</strong> · ' + h(result.reason) + '</p>' + (sides?'<div class="trade-sides">'+sides+'</div>':'') + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>','wide-dialog');
   },
   'remove-draft': value => { currentScenario().payload.drafts.splice(Number(value), 1); render(); },
   'profile-acquisition': id => { open('scenario'); openDraft({ player: season.players.some(p => p.id === id) ? id : '', label: byName(id), kind: 'trade', from: '', to: team.id }); },

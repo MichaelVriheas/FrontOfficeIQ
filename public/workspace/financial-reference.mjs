@@ -1,4 +1,4 @@
-import { h, usd, table, button, csvCell } from './ui.mjs';
+import { barChart, compactMoney, h, usd, table, button, csvCell } from './ui.mjs';
 // Independently recorded financial facts. Last column: rounded September 2026 LRD observations.
 const ROWS=[["Angels",230450201,178975716,207406579,179.8],["Astros",212152828,244875028,236422020,249.5],["Athletics",62678156,66467058,80981480,98.7],["Blue Jays",217771850,218430267,253085735,275.4],["Braves",201457158,233983496,218594102,263.9],["Brewers",133626152,120338616,124894611,143.5],["Cardinals",173076856,178307638,139054024,94.7],["Cubs",195546627,229724211,212035018,248.8],["Diamondbacks",128891972,177136401,185110923,192.8],["Dodgers",241318147,270841245,345260789,338],["Giants",199846286,210889334,182918169,197.6],["Guardians",96142370,109502409,104157260,74.2],["Mariners",136588413,145385974,167294695,170.5],["Marlins",109452470,98142446,68748295,83],["Mets",319533995,333262507,342075298,346.8],["Nationals",110743794,130310823,107686884,90.3],["Orioles",79264089,105416838,165575762,169.2],["Padres",257201438,171989899,217572711,223.9],["Phillies",249224162,249094493,291917801,291.7],["Pirates",72518237,87300901,87229698,107.6],["Rangers",241138664,240847326,229863693,192.5],["Rays",83828478,90342690,80783818,98.3],["Red Sox",203096349,188194381,198195741,210.2],["Reds",93330389,106970322,121385819,128.3],["Rockies",161308532,151284860,128727478,117],["Royals",100299784,121823972,141476898,149.8],["Tigers",125411146,101035919,162891087,202.1],["Twins",166950772,132543419,128985983,109.5],["White Sox",178557920,153903789,87847134,98],["Yankees",283769980,310916392,301524971,304.6]];
 const AP23='https://www.thescore.com/mlb/news/3233651/major-league-baseball-final-payrolls-2024-vs-2023-list';
@@ -217,7 +217,7 @@ export function payrollPanel(team,year){
  (cbt?'<p><strong>'+usd(cbt.amount)+'</strong> · final reported CBT payroll. '+sourceLink(cbt)+'</p>':'')+
  (tax?'<p><strong>'+usd(tax.amount)+'</strong> · final reported luxury tax bill. '+sourceLink(tax)+'</p>':'')+
  (records.length?financialTable(records):'')+
- (summary.length?'<h3>Known future cash payments — incomplete coverage</h3>'+table('Future cash',['Payment year','Origin','Known subtotal'],summary):'')+
+ (summary.length?'<h3>Known future cash payments — incomplete coverage</h3>'+barChart('Published future cash subtotal',subtotal('Published reference').map(([year,amount])=>({label:String(year),value:amount})),compactMoney,'Partial records only; local inputs are separate.')+table('Future cash',['Payment year','Origin','Known subtotal'],summary):'')+
  '<p class="muted">These are partial observations, not a complete team cash schedule or validated roster. No value automatically populates cash or CBT assumptions. Import records in Settings.</p></section>';
 }
 export function financialSettings(){

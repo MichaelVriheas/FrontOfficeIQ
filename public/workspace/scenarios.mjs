@@ -1,6 +1,6 @@
 import { payrollPanel } from './financial-reference.mjs';
 import { analyzeLineup, contractEstimate, LINEUP_POSITIONS, TAX_THRESHOLDS, taxEstimate, transactionStatus } from './analysis.mjs';
-import { button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
+import { barChart, compactMoney, clubMark, button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
 import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const EMPTY_ROW = () => ({ id: '', position: '' });
@@ -27,10 +27,15 @@ function playerChoice(players, selected, prompt) {
   return option('', prompt, selected) + players.map(p => option(p.id, p.name, selected)).join('');
 }
 
+function lineupDiamond(season,s){
+ const positions=[['CF',50,15],['LF',20,27],['RF',80,27],['SS',36,44],['2B',64,44],['3B',18,61],['1B',82,61],['P',50,65],['C',50,88],['DH',85,88]];
+ const names=new Map(season.players.map(p=>[p.id,p.name]));
+ return '<div class="field-board" role="group" aria-label="Draft defensive positions"><svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"><path d="M250 267 88 170Q250 -48 412 170Z" fill="none" stroke="var(--edge)" stroke-width="2"/><path d="M250 267 90 182 250 75 410 182Z" fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width="2"/></svg>'+positions.map(([pos,x,y])=>{const ids=pos==='P'?[s.pitcher]:s.lineup.filter(r=>r.position===pos).map(r=>r.id);const label=ids.filter(Boolean).map(id=>names.get(id)??id).join(' / ')||'Unassigned';return '<span class="field-slot" style="left:'+x+'%;top:'+y+'%" title="'+h(pos+': '+label)+'"><strong>'+pos+'</strong><span>'+h(label)+'</span></span>';}).join('')+'</div>';
+}
 export function lineupReport(season, s) {
   const report = analyzeLineup(s.team, season.players, s.lineup, s.pitcher);
-  if (report.issues.length) return '<div class="notice">' + report.issues.map(issue => '<p>' + h(issue) + '</p>').join('') + '</div>';
-  return '<p class="muted">' + (report.complete ? 'All 9 batting slots, defensive positions and the starter are assigned.' :
+  if (report.issues.length) return lineupDiamond(season,s)+'<div class="notice">' + report.issues.map(issue => '<p>' + h(issue) + '</p>').join('') + '</div>';
+  return lineupDiamond(season,s)+'<p class="muted">' + (report.complete ? 'All 9 batting slots, defensive positions and the starter are assigned.' :
     'Assign a player and position to each slot, plus a starting pitcher.') + '</p>';
 }
 
@@ -99,8 +104,7 @@ export function tradeParticipants(season, draft) {
   };
   return '<fieldset><legend>Trade package</legend><p class="muted">Select up to ' + TRADE_SIDE_LIMIT +
     ' players on each side. Choices come from recorded season appearances. Include players outside that pool in the notes.</p>' +
-    '<div class="form-fields">' + side(draft.from, 'tradeOut', 'Outgoing players') +
-    side(draft.to, 'tradeIn', 'Incoming players') + '</div></fieldset>';
+    '<div class="trade-sides"><section class="trade-side"><h3>'+clubMark(draft.from||'—')+' '+h(season.teams.find(t=>t.id===draft.from)?.name??'Outgoing club')+'</h3>'+side(draft.from,'tradeOut','Outgoing players')+'</section><section class="trade-side"><h3>'+clubMark(draft.to||'—')+' '+h(season.teams.find(t=>t.id===draft.to)?.name??'Incoming club')+'</h3>'+side(draft.to,'tradeIn','Incoming players')+'</section></div></fieldset>';
 }
 
 const dollar = (name, label, value, max = 2000) => '<label>' + h(label) + '<input type="number" min="0" max="' + max +
@@ -135,7 +139,7 @@ export function financeReport(f, team, year, players = []) {
     '<p>Modeled guaranteed cash ' + h(usd(guarantee)) + ' · Modeled cash AAV ' +
     h(usd(guarantee === null ? null : guarantee / f.contract.length)) + '.</p>' +
     (contract ? '' : '<p class="muted">Enter salary and WAR for every year, dollars per WAR, and a discount rate to calculate present surplus.</p>') +
-    table('Contract projection', ['Contract year', 'Cash salary', 'Assumed WAR', 'Market value', 'Cost/WAR', 'Present surplus'], schedule) + '</section>' +
+    (tax?barChart('CBT payroll versus threshold',[{label:'Adjusted payroll',value:f.taxPayroll},{label:'Threshold',value:tax.threshold}],compactMoney,'User assumptions · not official payroll.'): '')+barChart('Modeled annual cash',f.contract.map((r,i)=>({label:'Year '+(i+1),value:r.salary})),compactMoney,'User assumptions; missing years omitted.') + (contract?barChart('Discounted annual surplus',contract.rows.map((r,i)=>({label:'Year '+(i+1),value:r.presentSurplus})),compactMoney,'User assumptions; negative values in red.'): '')+table('Contract projection', ['Contract year', 'Cash salary', 'Assumed WAR', 'Market value', 'Cost/WAR', 'Present surplus'], schedule) + '</section>' +
     (rows.length ? '<section class="panel"><h2>Reported player salaries</h2>' + table('Reported player salaries', ['Player', 'Salary'], rows) + '</section>' : '');
 }
 
