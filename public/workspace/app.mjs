@@ -811,7 +811,7 @@ document.addEventListener('keydown', event => {
 async function start() {
   try {
     index = await data('index');
-    try { installFinancialDataset(await data('financial-records'),new Set(index.players.map(p=>p[0]))); } catch(error) { console.warn('Optional salary snapshot unavailable',error.message); }
+    try { installFinancialDataset(await data('financial-records'),new Map(index.players.map(p=>[p[0],p[1]]))); } catch(error) { console.warn('Optional salary snapshot unavailable',error.message); }
     try { entries = loadWorkspace(); } catch (error) { toast(error.message); }
     settingAction(entries.get('preferences')?.payload.theme);
     $('#season-select').innerHTML = [...index.seasons].reverse().map(year => option(year, year, index.seasons.at(-1))).join('');

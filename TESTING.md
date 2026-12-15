@@ -17,3 +17,7 @@ A separate browser context checked scenario reloads and comparison, backup downl
 Historical test-account checks covered account redirects, D1 session isolation, stale writes, export and deletion. The current public build persists workspace entries in local storage. Michael's own course feedback remains in the public “Did it work?” section.
 
 [MLB 2026 standings](https://www.mlb.com/standings/2026) · [MLB 2025 awards](https://www.mlb.com/awards/2025) · [MLB Yankees season home run records](https://www.mlb.com/stats/new-york-yankees/home-runs/all-time-by-season)
+
+## Expanded salary snapshots
+
+`tests/salary-matching.test.mjs` covers conservative club/name matching, duplicate rejection, CSV count checks, dollar conversion and future contracts with distinct signing clubs. Targeted V8 fixture checks and application-module syntax checks were performed, not a complete npm or browser run. The build must verify actual matched counts and report any unavailable optional 2019/2024 educational CSV downloads. No claim of full modern salary coverage.

@@ -146,7 +146,7 @@ export function mergeLedger(current,incoming){
 export function saveLedger(rows){localStorage.setItem(KEY,JSON.stringify(rows.map(validate)));}
 export function clearLedger(){localStorage.removeItem(KEY);}
 export function ledgerCSV(rows){return [HEADERS,...rows.map(r=>HEADERS.map(k=>r[k]))].map(r=>r.map(csvCell).join(',')).join('\r\n');}
-let additionalRecords=[], additionalCoverage=[], additionalContracts=[], contractCoverage=null;
+let additionalRecords=[], additionalCoverage=[], additionalContracts=[], contractCoverage=null, financialNames=new Map();
 export function installFinancialDataset(dataset,knownIds){
  if(dataset?.version!==1||!Array.isArray(dataset.records)||!Array.isArray(dataset.coverage)||dataset.records.length>10000)throw Error('Invalid financial dataset');
  const seen=new Set(), next=[];
@@ -163,6 +163,7 @@ export function installFinancialDataset(dataset,knownIds){
   validate({player_id:r[0],club:r[2],year:r[3],kind:'guaranteed_cash',amount:r[5],source:r[7]});
   contractIds.add(r[0]);
  }
+ financialNames=knownIds instanceof Map?new Map(knownIds):new Map();
  additionalContracts=contractList;
  contractCoverage=dataset.contractCoverage??null;
  additionalRecords=next;
@@ -181,8 +182,8 @@ function allRecords(){
 }
 function sourceLink(r){return '<a href="'+h(r.source)+'" target="_blank" rel="noopener noreferrer">Source</a>';}
 function financialTable(rows){
- return table('Financial records',['Year','Club','Player ID','Measure','Amount','Origin','Evidence'],
- rows.map(r=>[h(r.year),h(r.club),h(r.player_id||'Team'),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
+ return table('Financial records',['Year','Club','Player','Measure','Amount','Origin','Evidence'],
+ rows.map(r=>[h(r.year),h(r.club),h(financialNames.get(r.player_id)??(r.player_id||'Team')),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
 }
 
 // Keep original contract values, salary rates, cash, bonus and CBT measures distinct.
