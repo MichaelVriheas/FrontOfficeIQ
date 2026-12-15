@@ -11,7 +11,7 @@ import re
 import shutil
 import tempfile
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
+from zipfile import ZipFile, BadZipFile
 
 import retrosheet
 import advanced_analytics as advanced
@@ -310,7 +310,7 @@ def generate(archive, output, retro_archive=None, war_archive=None, register_arc
         try:
             with ZipFile(register_archive) as register:
                 mlbam = savant_ids.crosswalk(register, people, careers)
-        except (OSError, ValueError, csv.Error) as exc:
+        except (OSError, ValueError, csv.Error, BadZipFile) as exc:
             print(f"Optional Chadwick ID crosswalk unavailable: {exc}")
     dump(output / "mlbam-map.json", {"source": savant_ids.SOURCE, "ids": mlbam})
     print(f"Matched {len(mlbam)} MLBAM identities")

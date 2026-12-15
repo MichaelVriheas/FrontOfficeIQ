@@ -47,7 +47,9 @@ const ARSENAL=[
 const KEY='frontofficeiq.statcast.v1', LIMIT=3000000;
 const LINKS={bat:'https://baseballsavant.mlb.com/leaderboard/custom?type=batter',pitch:'https://baseballsavant.mlb.com/leaderboard/custom?type=pitcher',arsenal:'https://baseballsavant.mlb.com/leaderboard/pitch-arsenal-stats?type=pitcher',movement:'https://baseballsavant.mlb.com/leaderboard/pitch-movement',sprint:'https://baseballsavant.mlb.com/leaderboard/sprint_speed',oaa:'https://baseballsavant.mlb.com/leaderboard/outs_above_average'};
 let mapping={}, local=[], published=[];
-export function setSavantIds(ids){mapping=ids&&typeof ids==='object'?ids:{};}
+let mergedIndex=new Map(), reverseIds=new Map(), percentileCache=new Map();
+function rebuild(){mergedIndex=new Map();percentileCache.clear();for(const r of [...published,...local])if(r.role!=='arsenal'){const k=recordKey(r);mergedIndex.set(k,{...mergedIndex.get(k),...r.values});}}
+export function setSavantIds(ids){mapping=ids&&typeof ids==='object'?ids:{};reverseIds=new Map(Object.entries(mapping).map(([k,v])=>[v,k]));}
 export function csvRows(text){
  if(typeof text!=='string'||text.length>2000000)throw Error('Select a CSV under 2 MB.');
  const out=[];let row=[],field='',quoted=false,closed=false;
@@ -120,9 +122,9 @@ function validated(rows){
  const seen=new Set();return rows.map(r=>{const v=validateRecord(r),k=recordKey(v);if(seen.has(k))throw Error('Duplicate Statcast record.');seen.add(k);return v;});
 }
 export function loadSavant(){
- local=[];const raw=localStorage.getItem(KEY);if(raw){if(raw.length>LIMIT)throw Error('Statcast storage limit exceeded.');local=validated(JSON.parse(raw));}
+ local=[];const raw=localStorage.getItem(KEY);if(raw){if(raw.length>LIMIT)throw Error('Statcast storage limit exceeded.');local=validated(JSON.parse(raw));}rebuild();
 }
-export function installPublishedSavant(rows){published=validated(rows);}
+export function installPublishedSavant(rows){published=validated(rows);rebuild();}
 export function mergeSavant(before,incoming){
  const m=new Map(validated(before).map(r=>[recordKey(r),r]));
  for(const r of validated(incoming)){const k=recordKey(r),old=m.get(k);m.set(k,{...r,values:{...old?.values,...r.values}});}
@@ -131,9 +133,9 @@ export function mergeSavant(before,incoming){
 export function saveSavant(incoming){
  const merged=mergeSavant(local,incoming),s=JSON.stringify(merged);
  if(s.length>LIMIT)throw Error('Statcast local storage limit reached. Export and remove older records.');
- localStorage.setItem(KEY,s);local=merged;return local.length;
+ localStorage.setItem(KEY,s);local=merged;rebuild();return local.length;
 }
-export function clearSavant(){localStorage.removeItem(KEY);local=[];}
+export function clearSavant(){localStorage.removeItem(KEY);local=[];rebuild();}
 export function exportSavant(){return JSON.stringify({version:1,records:local},null,2);}
 export function importSavantBackup(raw){if(raw.length>LIMIT*2)throw Error('Backup too large.');const b=JSON.parse(raw);if(b.version!==1)throw Error('Unsupported backup.');return validated(b.records);}
 function observations(id,year,role){
@@ -141,29 +143,37 @@ function observations(id,year,role){
  const l=local.filter(r=>r.id===id&&r.year===year&&r.role===role);
  return {p,l};
 }
-export function enrichSavantSeason(s){
- const byId=new Map();
- for(const r of [...published,...local])if(r.year===s.year&&r.role!=='arsenal'){
-  const k=r.id+'/'+r.role;byId.set(k,{...byId.get(k),...r.values});
- }
- return {...s,players:s.players.map(p=>({...p,...Object.fromEntries(['bat','pitch'].filter(role=>p[role]&&byId.has(p.id+'/'+role)).map(role=>[role,{...p[role],...byId.get(p.id+'/'+role)}]))}))};
+function enrichPlayer(p,year,id=p.id){
+ const values=Object.fromEntries(['bat','pitch'].filter(role=>p[role]&&mergedIndex.has([id,year,role,''].join('/'))).map(role=>[role,{...p[role],...mergedIndex.get([id,year,role,''].join('/'))}]));
+ return Object.keys(values).length?{...p,...values}:p;
 }
-export function enrichSavantCareer(c){
- if(!c)return c;
- return {...c,seasons:c.seasons.map(s=>{const v=enrichSavantSeason({year:s.year,players:[{...s,id:c.id}]}).players[0];delete v.id;return v;})};
+export function enrichSavantSeason(s){return {...s,players:s.players.map(p=>enrichPlayer(p,s.year))};}
+export function enrichSavantCareer(c){return c?{...c,seasons:c.seasons.map(s=>enrichPlayer(s,s.year,c.id))}:c;}
+// A descriptive percentile among imported observations of the same source, year and role,
+// not an official MLB percentile or a playing-time-qualified population.
+export function cohortPercentile(id,year,role,key,origin){
+ const direction=scDirection(role,key);if(!direction)return null;
+ const source=origin==='local'?local:published,k=[origin,year,role,key].join('/');
+ if(!percentileCache.has(k)){
+  const rows=source.filter(r=>r.year===year&&r.role===role&&Number.isFinite(r.values[key])).map(r=>[r.id,r.values[key]]).sort((a,b)=>direction*(a[1]-b[1]));
+  const ranks=new Map();
+  if(rows.length>=2)for(let i=0;i<rows.length;){let j=i+1;while(j<rows.length&&rows[j][1]===rows[i][1])j++;const value=Math.round(100*(i+j-1)/(2*(rows.length-1)));for(let z=i;z<j;z++)ranks.set(rows[z][0],{value,count:rows.length});i=j;}
+  percentileCache.set(k,ranks);
+ }
+ return percentileCache.get(k).get(id)??null;
 }
 export function savantPanel(c,active){
  if(active.year<2015)return '<section class="panel"><h3>Statcast analytics</h3><p class="muted">League-wide Statcast coverage begins in 2015.</p></section>';
- const id=Object.keys(mapping).find(k=>mapping[k]===c.id);
+ const id=reverseIds.get(c.id);
  const link=id?'https://baseballsavant.mlb.com/savant-player/'+id:LINKS.bat;
  const sections=['bat','pitch'].filter(role=>active[role]&&(role==='pitch'||active.bat.pa>0||active.bat.ab>0)).map(role=>{
   const {p,l}=observations(c.id,active.year,role);
-  const pv=p[0]?.values??{},lv=l[0]?.values??{},rows=SC_FIELDS[role].map(([k,label,unit])=>[h(label),stat(pv[k],unit),stat(lv[k],unit)]);
-  return p.length||l.length?'<h4>'+h(role==='bat'?'Hitting, running and fielding':'Pitching and contact allowed')+'</h4>'+table('Statcast metrics',['Metric','Published','Local CSV'],rows):'';
+  const pv=p[0]?.values??{},lv=l[0]?.values??{},rows=SC_FIELDS[role].map(([k,label,unit])=>{const origin=Number.isFinite(lv[k])?'local':'published',rank=cohortPercentile(c.id,active.year,role,k,origin);return [h(label),stat(pv[k],unit),stat(lv[k],unit),rank?'<meter min="0" max="100" value="'+rank.value+'" aria-label="Imported cohort percentile '+rank.value+'"></meter> '+rank.value+' ('+rank.count+' players)':'—'];});
+  return p.length||l.length?'<h4>'+h(role==='bat'?'Hitting, running and fielding':'Pitching and contact allowed')+'</h4>'+table('Statcast metrics',['Metric','Published','Local CSV','Imported cohort percentile'],rows):'';
  }).join('');
  const {p,l}=observations(c.id,active.year,'arsenal');
  const arsenal=[...p.map(r=>({...r,origin:'Published'})),...l.map(r=>({...r,origin:'Local CSV'}))].sort((a,b)=>(b.values.usage??0)-(a.values.usage??0));
- return '<section class="panel"><h3>Statcast analytics · '+active.year+'</h3><p class="muted">Baseball Savant; local CSV data is user-supplied, not independently verified. Combined season observations only. Missing values are not zero.</p>'+ (sections||'<p>No Statcast leaderboard records imported for this player and season. Use Settings → Statcast CSV import.</p>')+
+ return '<section class="panel"><h3>Statcast analytics · '+active.year+'</h3><p class="muted">Baseball Savant; local CSV data is user-supplied, not independently verified. Combined season observations only. Percentiles rank available observations within the corresponding imported dataset and may mix qualification thresholds; they are not official MLB percentiles. Missing values are not zero.</p>'+ (sections||'<p>No Statcast leaderboard records imported for this player and season. Use Settings → Statcast CSV import.</p>')+
  (arsenal.length?'<h4>Pitch arsenal and movement</h4>'+table('Pitch arsenal',['Pitch','Origin',...ARSENAL.map(f=>f[1])],arsenal.map(r=>[h(r.pitch),h(r.origin),...ARSENAL.map(f=>[stat(r.values[f[0]],f[2]),'numeric'])])):'')+
  '<p><a href="'+h(link)+'" target="_blank" rel="noopener noreferrer">Open Baseball Savant'+(id?' player profile':'')+'</a></p></section>';
 }
@@ -173,5 +183,5 @@ export function savantSettings(year,years){
  '<label>Season<select id="sc-year">'+years.filter(y=>y>=2015).slice().reverse().map(y=>option(y,y,year)).join('')+'</select></label>'+
  '<label>Export type<select id="sc-role">'+option('bat','Hitting / running / combined fielding','bat')+option('pitch','Pitching / contact allowed','bat')+option('arsenal','Pitch arsenal / movement','bat')+'</select></label>'+
  '<label>CSV file<input id="sc-file" type="file" accept=".csv,text/csv"></label><label><input type="checkbox" id="sc-confirm"> I selected the correct season, regular season, all teams and combined positions (not splits).</label>'+
- '<div class="actions">'+button('sc-import','Validate and import CSV')+button('sc-export','Export Statcast backup')+button('sc-restore','Restore Statcast backup')+button('sc-clear','Clear local Statcast','','danger')+'</div><label>Backup JSON<input id="sc-backup" type="file" accept=".json,application/json"></label><p class="muted">Select Statcast columns in the player database and comparison tool. Local values take precedence in those tools. Multi-season Statcast values remain unavailable rather than averaging incompatible samples. Separate backup from workspace JSON.</p></section>';
+ '<div class="actions">'+button('sc-import','Validate and import CSV')+button('sc-export','Export Statcast backup')+button('sc-restore','Restore Statcast backup')+button('sc-clear','Clear local Statcast','','danger')+'</div><label>Backup JSON<input id="sc-backup" type="file" accept=".json,application/json"></label><p class="muted">For the custom leaderboard choose expected statistics, contact quality, plate discipline, bat tracking and running/fielding fields as available. For pitch arsenal and movement select Pitch arsenal / movement. Select Statcast columns in the player database and comparison tool. Local values take precedence in those tools. Multi-season Statcast values remain unavailable rather than averaging incompatible samples. Separate backup from workspace JSON.</p></section>';
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {setSavantIds,parseSavantCSV,saveSavant,clearSavant,enrichSavantSeason,savantPanel,SC_METRICS,mergeSavant,installPublishedSavant} from '../public/workspace/savant.mjs';
+import {setSavantIds,parseSavantCSV,saveSavant,clearSavant,enrichSavantSeason,savantPanel,SC_METRICS,mergeSavant,installPublishedSavant,cohortPercentile} from '../public/workspace/savant.mjs';
 import {scorePlayers} from '../public/workspace/analysis.mjs';
 const ids={'123':'test001','456':'test002'};
 const season={year:2026,players:[{id:'test001',name:'Test',positions:['CF','P'],bat:{pa:500},pitch:{ipouts:300}},{id:'test002',name:'Other',positions:['CF','P'],bat:{pa:500},pitch:{ipouts:300}}]};
@@ -32,4 +32,12 @@ test('metric direction distinguishes hitters and pitchers',()=>{
  const model={minimum:0,position:'',weights:{sc_xwoba:100}};
  assert.equal(scorePlayers(p,{...model,role:'bat'})[0].player.id,'test001');
  assert.equal(scorePlayers(p,{...model,role:'pitch'})[0].player.id,'test002');
+});
+
+test('cohort percentile uses source, role and direction',()=>{
+ setSavantIds(ids);
+ installPublishedSavant(parseSavantCSV('player_id,xwoba\n123,.4\n456,.3',2026,'bat',season).records);
+ assert.deepEqual(cohortPercentile('test001',2026,'bat','sc_xwoba','published'),{value:100,count:2});
+ assert.equal(cohortPercentile('test001',2026,'bat','sc_xwoba','local'),null);
+ installPublishedSavant([]);
 });

@@ -43,7 +43,7 @@ export function sourceCredit(season) {
 
 export function databaseView(season, filters) {
   const fields = getMetrics(filters.role);
-  return heading('Player database', season.year + ' regular season · Select a club for its stint totals. All clubs shows combined season totals.',
+  return heading('Player database', season.year + ' regular season · Select a club for its stint totals. All clubs shows combined season totals. Statcast columns use imported observations (local overrides published); available only in all-club view.',
     button('export-players', 'Export filtered CSV')) +
     '<section class="panel"><form id="player-filters" class="toolbar"><label class="search-field">Find a player<input type="search" name="query" value="' + h(filters.query) + '"></label>' +
     '<label>Club<select name="team">' + option('', 'All clubs', filters.team) + [...season.teams].sort((a, b) => a.name.localeCompare(b.name))
@@ -118,6 +118,7 @@ export function exportPlayers(season, filters) {
     ...visible.map(([key, , type]) => type === 'innings' && Number.isFinite(clubSample(p, filters.role, filters.team)[key]) ?
       stat(clubSample(p, filters.role, filters.team)[key], type) : clubSample(p, filters.role, filters.team)[key])]);
   const credit = sourceCredit(season);
+  if(visible.some(([key])=>key.startsWith('sc_')))credit.push('Statcast columns: Baseball Savant leaderboard imports, local values take precedence; user-supplied and not independently verified. Combined season only.', 'https://baseballsavant.mlb.com/');
   download('frontofficeiq-' + season.year + '-' + filters.role + '.csv', [headers, ...rows, [], credit].map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -137,7 +138,7 @@ export function comparisonView(season, ids, role, columns) {
   const chooser = '<div class="toolbar"><label class="search-field">Find a player for comparison<input id="compare-search" type="search" placeholder="Type a name"></label>' +
     '<label>Metric group<select id="comparison-role">' + roleOptions(role) + '</select></label></div>' +
     '<div id="compare-hits" aria-live="polite"></div>';
-  return heading('Player comparison', season.year + ' regular season · Select up to four players for a side-by-side comparison.',
+  return heading('Player comparison', season.year + ' regular season · Select up to four players for a side-by-side comparison. Statcast uses imported observations; local values take precedence.',
     button('period-comparison', 'Compare careers or periods') +
     (players.length >= 2 ? button('save-comparison', 'Save comparison', '', 'primary') : '')) +
     '<section class="panel">' + chooser + '<div class="pills">' + chips + '</div>' +
@@ -173,7 +174,7 @@ function profileAnalytics(career,active,isBat){
  }).join('');
  const tracking='https://baseballsavant.mlb.com/';
  const fg='https://www.fangraphs.com/players';
- return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA are not yet available as validated data in this release. Statcast is supported separately via imported leaderboards. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
+ return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP and DRS are not yet available as validated data in this release. Statcast is supported separately via imported leaderboards. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
 }
 
 export function playerProfile(career, year, watched) {
