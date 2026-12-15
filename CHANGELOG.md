@@ -1,5 +1,11 @@
 # Changelog
 
+## Player profile salary and contract display
+
+- Moved source-linked salary and contract information above career tables; unified historical and newer salary records into one payment history.
+- Added 12 selected original contract summaries and Crow-Armstrong's salary history, bonuses and extension payment schedule. No bulk modern salary feed or unsupported inferred salary values.
+
+
 ## Financial references and local ledger
 
 - Added 120 recent team payroll observations, selected contract references, Ohtani cash/CBT schedule, source-linked player financial records and validated local CSV import/export.

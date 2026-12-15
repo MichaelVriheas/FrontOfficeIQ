@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reportedPayroll,payrollText,reportedCBT,reportedTax,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
+import { reportedPayroll,payrollText,reportedCBT,reportedTax,playerFinancialSummary,playerSalaryPanel,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
 const header=HEADERS.join(',');
 const line='ohtansh01,LAN,2027,guaranteed_cash,2000000,https://example.com/report';
 test('reported team observations distinguish years and precision',()=>{
@@ -29,4 +29,23 @@ test('historical tax and payroll are distinct',()=>{
  assert.equal(reportedTax({name:'San Francisco Giants'},2024).amount,2421788);
  assert.equal(reportedTax({name:'Oakland Athletics'},2024).amount,0);
  assert.equal(reportedCBT({name:'Los Angeles Dodgers'},2026),null);
+});
+
+test('profile identifies salary rate, bonuses and extension separately',()=>{
+ const c={id:'crowape01',name:'Pete Crow-Armstrong',seasons:[{year:2026,salary:{}}]};
+ const v=playerFinancialSummary(c,2026,[]);
+ assert.equal(v.contract[5],115000000);
+ assert.equal(v.selected.length,1);
+ assert.equal(v.selected[0].amount,894000);
+ assert.equal(v.records.filter(r=>r.kind==='guaranteed_cash').reduce((s,r)=>s+r.amount,0),110000000);
+ assert.equal(v.records.find(r=>r.kind==='signing_bonus').amount,5000000);
+ assert.equal(v.records.find(r=>r.kind==='performance_bonus').amount,3548994);
+ assert.match(playerSalaryPanel(c,2026),/\$894,000/);
+ assert.match(playerSalaryPanel(c,2026),/\$115,000,000/);
+});
+test('historic salary survives without any contract; missing never becomes zero',()=>{
+ const c={id:'example01',name:'Example',seasons:[{year:2000,salary:{NYA:123456}}]};
+ assert.equal(playerFinancialSummary(c,2000,[]).selected[0].amount,123456);
+ assert.equal(playerFinancialSummary(c,2001,[]).selected.length,0);
+ assert.match(playerSalaryPanel(c,2001),/No sourced salary for 2001/);
 });
