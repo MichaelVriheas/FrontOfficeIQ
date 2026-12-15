@@ -2,13 +2,15 @@
 
 ## Current public workspace
 
-Run `npm test` for automated coverage of CBT rates and boundaries, explicit zero and negative WAR, missing contract inputs, lineup conflicts, incomplete transactions, valuation ties and incomplete inputs, period aggregation, and workspace backup validation and merge behavior.
+Run `npm test` for automated coverage of CBT rates and boundaries, explicit zero and negative WAR, missing contract inputs, lineup conflicts, incomplete transactions, compatibility of multi-player and legacy drafts, valuation ties and incomplete inputs, period aggregation, and workspace backup validation and merge behavior.
 
 Run `npm run data` to build the pinned archives. Checks include 156 regular-season files, 30 clubs in 2026, 2,429 recorded 2026 games, representative MLB standings, traded-player stint totals, historical home run records and a 2026 two-way player.
 
 A fresh Chromium context exercised public navigation, 2026 and 1927 season selection, player filtering and sorting, club-specific CSV values and attribution, dated game appearances, FIP valuation, missing and explicit zero finance inputs, negative WAR, the Rule 4 flag, out-of-range historical CBT, and career and period comparisons. It checked narrow-screen horizontal overflow and captured uncaught application errors and failed baseball data requests.
 
-A separate browser context checked scenario reloads and comparison, backup download, malformed JSON rejection, merge, collision handling, confirmed replacement, and restoration across reloads. Browser checks used isolated test data. The live baseline check reproduced blank contract fields becoming zeros and historical CBT defaults before the fixes.
+Chromium also tested the keyboard search shortcut, two-way player profiles, watchlist creation, switching, player saves, rename, reload and confirmed deletion, editable comparison columns, duplicate lineup assignments, same-club trade rejection and a three-player package through a saved-scenario reload.
+
+A separate browser context checked scenario reloads and comparison, backup download, malformed JSON rejection, merge, collision handling, confirmed replacement, and restoration across reloads. A storage test restores named and default watchlists alongside the active selection. Browser checks used isolated test data. The live baseline check reproduced blank contract fields becoming zeros and historical CBT defaults before the fixes.
 
 ## Previous release
 
