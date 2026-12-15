@@ -159,11 +159,11 @@ function profileAnalytics(career,active,isBat){
  const groups=[['bat','Batting analytics',BAT_METRICS],['pitch','Pitching analytics',PITCH_METRICS]];
  const blocks=groups.filter(([role])=>role==='bat'?isBat:!!active.pitch).map(([role,title,fields])=>{
    const sample=active[role]??{};
-   const headline=(role==='bat'?['avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','babip','bb_rate','k_rate','sb_rate']:['era','fip','whip','k9','bb9','hr9','k_rate','bb_rate','kbb_rate','k_bb','era_index','fip_index']);
+   const headline=(role==='bat'?['jb_war','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','babip','bb_rate','k_rate','sb_rate']:['jb_war','era','fip','whip','k9','bb9','hr9','k_rate','bb_rate','kbb_rate','k_bb','era_index','fip_index']);
    const highlights=fields.filter(([key])=>headline.includes(key)).map(([key,label,unit])=>[label,stat(sample[key],unit)]);
    const available=fields.filter(([key])=>Number.isFinite(sample[key])).length;
    const seasonRows=fields.map(([key,label,unit])=>[h(label),[stat(sample[key],unit),'numeric']]);
-   const careerFields=fields.filter(([key])=>(role==='bat'?['pa','hr','sb','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','bb_rate','k_rate']:['ipouts','so','era','fip','whip','k9','bb9','hr9','kbb_rate','era_index','fip_index']).includes(key));
+   const careerFields=fields.filter(([key])=>(role==='bat'?['jb_war','pa','hr','sb','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','bb_rate','k_rate']:['jb_war','ipouts','so','era','fip','whip','k9','bb9','hr9','kbb_rate','era_index','fip_index']).includes(key));
    const seasons=[...career.seasons].reverse().filter(s=>role==='bat'?(s.bat?.pa>0||s.bat?.ab>0):!!s.pitch);
    return '<section class="panel"><h3>'+h(title)+' · '+h(active.year)+'</h3><p class="muted">'+available+' of '+fields.length+' metrics available for this season. Indexes compare with all covered major leagues in that season; no park adjustment. For batting indexes, higher is better; pitching run indexes, lower is better.</p>'+metrics(highlights)+
     '<details open><summary>Complete '+h(role==='bat'?'batting':'pitching')+' statistics</summary>'+table(title,['Metric','Value'],seasonRows)+'</details>'+
@@ -171,7 +171,7 @@ function profileAnalytics(career,active,isBat){
  }).join('');
  const tracking='https://baseballsavant.mlb.com/';
  const fg='https://www.fangraphs.com/players';
- return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">WAR (fWAR / bWAR), park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA and Statcast tracking measures (xBA, xSLG, xwOBA, exit velocity, barrel rate, hard-hit rate and sprint speed) are not yet available as validated data in this release. No estimates are substituted.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
+ return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA and Statcast tracking measures (xBA, xSLG, xwOBA, exit velocity, barrel rate, hard-hit rate and sprint speed) are not yet available as validated data in this release. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
 }
 
 export function playerProfile(career, year, watched) {

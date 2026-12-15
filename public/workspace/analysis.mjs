@@ -4,17 +4,19 @@ export const BAT_METRICS = [
   ['bb', 'BB', 'count'], ['so', 'SO', 'count'], ['rbi', 'RBI', 'count'], ['sb', 'SB', 'count'], ['avg', 'AVG', 'slash'], ['obp', 'OBP', 'slash'],
   ['slg', 'SLG', 'slash'], ['ops', 'OPS', 'slash'], ['iso', 'ISO', 'slash'], ['babip', 'BABIP', 'slash'],
   ['bb_rate', 'BB%', 'pct'], ['k_rate', 'K%', 'pct'],
+  ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
   ['1b','1B','count'], ['tb','TB','count'], ['ibb','IBB','count'], ['hbp','HBP','count'], ['sf','SF','count'], ['sh','SH','count'], ['gidp','GIDP','count'], ['cs','CS','count'], ['sb_rate','SB%','pct'], ['bb_k','BB/K','rate'], ['hr_rate','HR/PA','pct'], ['rc_basic','RC (basic)','rate'], ['woba','wOBA','slash'], ['wraa','wRAA','rate'], ['wrc','wRC','rate'], ['ops_index','OPS index (no park adj.)','index'], ['wrc_index','wRC index (no park adj.)','index'],
 ];
 export const PITCH_METRICS = [
   ['ipouts', 'IP', 'innings'], ['g', 'G', 'count'], ['gs', 'GS', 'count'], ['w', 'W', 'count'],
   ['l', 'L', 'count'], ['sv', 'SV', 'count'], ['so', 'SO', 'count'], ['bb', 'BB', 'count'],
   ['era', 'ERA', 'rate'], ['fip', 'FIP', 'rate'], ['whip', 'WHIP', 'rate'], ['kbb_rate', 'K−BB%', 'pct'],
+  ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
   ['h','H','count'], ['r','R','count'], ['er','ER','count'], ['hr','HR','count'], ['hbp','HBP','count'], ['ibb','IBB','count'], ['bfp','BF','count'], ['wp','WP','count'], ['bk','BK','count'], ['k9','K/9','rate'], ['bb9','BB/9','rate'], ['hr9','HR/9','rate'], ['h9','H/9','rate'], ['k_bb','K/BB','rate'], ['k_rate','K%','pct'], ['bb_rate','BB%','pct'], ['era_index','ERA index (no park adj.)','index'], ['fip_index','FIP index (no park adj.)','index'],
 ];
 export const MODEL_METRICS = {
-  bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR', woba:'wOBA', wraa:'wRAA', wrc:'wRC', ops_index:'OPS index', wrc_index:'wRC index', sb_rate:'SB%', bb_k:'BB/K', hr_rate:'HR/PA' },
-  pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO', k9:'K/9', bb9:'BB/9', hr9:'HR/9', h9:'H/9', k_bb:'K/BB', k_rate:'K%', bb_rate:'BB%', era_index:'ERA index', fip_index:'FIP index' },
+  bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR', jb_war:'JB WAR (est.)', woba:'wOBA', wraa:'wRAA', wrc:'wRC', ops_index:'OPS index', wrc_index:'wRC index', sb_rate:'SB%', bb_k:'BB/K', hr_rate:'HR/PA' },
+  pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO', jb_war:'JB WAR (est.)', k9:'K/9', bb9:'BB/9', hr9:'HR/9', h9:'H/9', k_bb:'K/BB', k_rate:'K%', bb_rate:'BB%', era_index:'ERA index', fip_index:'FIP index' },
 };
 const lowerIsBetter = (role,key) => role==='bat' ? key==='k_rate' : ['era','fip','whip','bb_rate','bb9','hr9','h9','era_index','fip_index'].includes(key);
 export const LINEUP_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
@@ -160,5 +162,6 @@ export function summarizePeriod(career, role, from, to) {
     stats.fip = eligible.every(sample => Number.isFinite(sample.fip) && Number.isFinite(sample.ipouts))
       ? ratio(eligible.reduce((total, sample) => total + sample.fip * sample.ipouts, 0), sum('ipouts')) : null;
   }
+  stats.jb_war=sum('jb_war'); // additive, but only across complete recorded seasons
   return { stats, years: seasons.map(s => s.year), clubs: [...new Set(seasons.flatMap(s => Object.keys(s.clubs)))] };
 }

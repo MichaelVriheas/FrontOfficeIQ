@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 import retrosheet
 import advanced_analytics as advanced
+import blended_war
 
 RELEASE = "2025"
 COMMIT = "b5e7327707fff91ff3bdcbe1f6892c8c5015cf1d"
@@ -129,7 +130,7 @@ def identity(row):
     }
 
 
-def generate(archive, output, retro_archive=None):
+def generate(archive, output, retro_archive=None, war_archive=None):
     teams = {}
     seasons = defaultdict(list)
     people = {}
@@ -206,7 +207,7 @@ def generate(archive, output, retro_archive=None):
         year, team, league = fields(row)
         pos = row['POS']
         key = (year, row['playerID'])
-        if (year, team, league) not in teams or key not in data or team not in data[key]['clubs'] or pos not in POSITIONS or pos == 'DH':
+        if (year, team, league) not in teams or key not in data or team not in data[key]['clubs'] or pos not in (*POSITIONS, 'OF') or pos == 'DH':
             continue
         target = data[key].setdefault('defense', {}).setdefault(team, {}).setdefault(pos, {})
         for out, field in [('outs','InnOuts'),('po','PO'),('a','A'),('e','E'),('dp','DP')]:
@@ -234,6 +235,14 @@ def generate(archive, output, retro_archive=None):
     def pitching_metrics(rows, y):
         return advanced.context(advanced.pitching(calculate_pitching(rows, fip_constants.get(y))), pitch_context.get(y), 'pitch')
 
+    war_rows = {}
+    if war_archive:
+        try:
+            war_rows = blended_war.read_rows(war_archive)
+        except (OSError, ValueError, csv.Error) as exc:
+            print(f'Optional historical WAR unavailable: {exc}')
+    war_matched = defaultdict(int)
+    franchise_by_club = {(y,t['id']): t['franchise'] for y, records in seasons.items() for t in records}
     careers = {}
     by_season = defaultdict(list)
     for (year, player_id), entry in sorted(data.items()):
@@ -259,6 +268,11 @@ def generate(archive, output, retro_archive=None):
             "pitch": pitching_metrics(entry["pitch"], year),
             "salary": entry["salary"],
         }
+        if war_rows and 1901 <= year <= 2025:
+            bbref = people[player_id].get("bbrefID")
+            clubs = {c: franchise_by_club.get((year,c)) for c in entry["clubs"]}
+            if bbref and all(clubs.values()) and blended_war.attach(war_rows,bbref,year,clubs,stats["bat"],stats["pitch"],splits):
+                war_matched[year] += 1
         if splits:
             stats["splits"] = splits
         if entry.get("defense"):
@@ -293,6 +307,7 @@ def generate(archive, output, retro_archive=None):
     dump(output / "index.json", {
         "seasons": sorted(seasons), "release": RELEASE, "license": LICENSE, "dataVersion": COMMIT,
         "salarySeasons": sorted({year for year, _, _ in salaries}),
+        "warCoverage": {"source": blended_war.SOURCE, "matched": dict(war_matched)},
         "franchises": sorted(seasons[max(seasons)], key=lambda team: team["name"]),
         "players": sorted(search, key=lambda p: (p[1].casefold(), p[0])),
     })
@@ -309,6 +324,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="Use a local copy of the pinned CSV archive")
     parser.add_argument("--retrosheet-archive", type=Path, help="Use a local copy of the pinned Retrosheet CSV archive")
+    parser.add_argument("--war-file", type=Path, help="Use an authorized local copy of the pinned historical WAR CSV")
+    parser.add_argument("--skip-war", action="store_true", help="Skip optional historical blended WAR")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="frontofficeiq-") as tempdir:
@@ -318,9 +335,18 @@ def main():
         retro_archive = args.retrosheet_archive or Path(tempdir) / "retrosheet.zip"
         if args.retrosheet_archive is None:
             fetch(retrosheet.URL, retro_archive)
+        war_archive = None
+        if not args.skip_war:
+            war_archive = args.war_file or Path(tempdir) / "blended-war.csv"
+            if args.war_file is None:
+                try:
+                    fetch(blended_war.URL, war_archive)
+                except (OSError, ValueError) as exc:
+                    print(f"Optional blended WAR download unavailable: {exc}")
+                    war_archive = None
         with ZipFile(args.archive or fetched) as archive:
             built = Path(tempdir) / "baseball"
-            generate(archive, built, retro_archive)
+            generate(archive, built, retro_archive, war_archive)
         # Retain the prior build when source validation fails.
         args.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(built, args.output, dirs_exist_ok=True)
