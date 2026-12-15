@@ -46,3 +46,16 @@ export function parseEducationalCSV(text,expected){
  const amount=Math.round(Number(f[at[2]])*1e6);
  if(!Number.isSafeInteger(amount)||amount<0||amount>2e9)throw Error('Invalid salary');return {name:f[at[0]],club:f[at[1]],amount};});
 }
+
+export function matchContractSummaries(season,rows){
+ const contracts=[],rejected=[],seen=new Set();
+ for(const r of rows){
+  // An offseason signing may be with a club the player has not appeared for yet.
+  // Match only a unique exact normalized 2026 identity, and separately verify signing-club code.
+  const players=season.players.filter(p=>normalizedName(p.name)===normalizedName(r.name));
+  const club=findClub(season.teams,r.club);
+  if(players.length!==1||!club||seen.has(players[0].id)||!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.end<r.start||!Number.isSafeInteger(r.total)||r.total<=0){rejected.push(r.name);continue;}
+  seen.add(players[0].id);contracts.push([players[0].id,r.name,club,r.start,r.end,r.total,r.note,r.source]);
+ }
+ return {contracts,rejected};
+}

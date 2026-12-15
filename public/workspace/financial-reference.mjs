@@ -146,7 +146,7 @@ export function mergeLedger(current,incoming){
 export function saveLedger(rows){localStorage.setItem(KEY,JSON.stringify(rows.map(validate)));}
 export function clearLedger(){localStorage.removeItem(KEY);}
 export function ledgerCSV(rows){return [HEADERS,...rows.map(r=>HEADERS.map(k=>r[k]))].map(r=>r.map(csvCell).join(',')).join('\r\n');}
-let additionalRecords=[], additionalCoverage=[];
+let additionalRecords=[], additionalCoverage=[], additionalContracts=[], contractCoverage=null;
 export function installFinancialDataset(dataset,knownIds){
  if(dataset?.version!==1||!Array.isArray(dataset.records)||!Array.isArray(dataset.coverage)||dataset.records.length>10000)throw Error('Invalid financial dataset');
  const seen=new Set(), next=[];
@@ -155,6 +155,16 @@ export function installFinancialDataset(dataset,knownIds){
   if(!['opening_day_compensation','opening_day_salary'].includes(r.kind)||!knownIds.has(r.player_id)||seen.has(key(r)))throw Error('Invalid financial observation');
   seen.add(key(r));next.push(r);
  }
+ const contractList=dataset.contracts??[];
+ if(!Array.isArray(contractList)||contractList.length>1000)throw Error('Invalid contract dataset');
+ const contractIds=new Set();
+ for(const r of contractList){
+  if(!Array.isArray(r)||r.length!==8||!knownIds.has(r[0])||contractIds.has(r[0])||typeof r[1]!=='string'||!Number.isSafeInteger(r[3])||!Number.isSafeInteger(r[4])||r[4]<r[3]||r[3]<1871||r[4]>2100||!Number.isSafeInteger(r[5])||r[5]<=0||r[5]>2e9||typeof r[6]!=='string')throw Error('Invalid contract summary');
+  validate({player_id:r[0],club:r[2],year:r[3],kind:'guaranteed_cash',amount:r[5],source:r[7]});
+  contractIds.add(r[0]);
+ }
+ additionalContracts=contractList;
+ contractCoverage=dataset.contractCoverage??null;
  additionalRecords=next;
  additionalCoverage=dataset.coverage.filter(c=>Number.isSafeInteger(c.year)&&Number.isSafeInteger(c.matched)&&Number.isSafeInteger(c.input)&&c.matched>=0&&c.matched<=c.input);
 }
@@ -162,7 +172,7 @@ function publishedRecords(){
  return [...SEED,...additionalRecords].map(r=>({...r,origin:'Published reference'}));
 }
 export function financialCoverageSummary(){
- return additionalCoverage.length?additionalCoverage.map(c=>c.year+': '+c.matched+' / '+c.input+' matched ('+c.status+')').join(' · '):'Expanded salary snapshot not loaded.';
+ return additionalCoverage.length?additionalCoverage.map(c=>c.year+': '+c.matched+' / '+c.input+' matched ('+c.status+')').join(' · ')+(contractCoverage?' · Additional contracts: '+contractCoverage.matched+' / '+contractCoverage.input:''):'Expanded salary snapshot not loaded.';
 }
 function safeLocal(){try{return readLedger();}catch{return [];}}
 function allRecords(){
@@ -178,7 +188,7 @@ function financialTable(rows){
 // Keep original contract values, salary rates, cash, bonus and CBT measures distinct.
 export function playerFinancialSummary(career,year,localRecords){
  const normalize=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/jr$/,'');
- const contract=CONTRACTS.find(r=>r[0]===career.id&&normalize(r[1])===normalize(career.name));
+ const contract=[...additionalContracts,...CONTRACTS].find(r=>r[0]===career.id&&normalize(r[1])===normalize(career.name));
  const historical=(career.seasons??[]).flatMap(s=>Object.entries(s.salary??{}).filter(([,amount])=>Number.isFinite(amount)).map(([club,amount])=>({player_id:career.id,club,year:s.year,kind:'historical_salary',amount,origin:'SABR Lahman',source:'https://sabr.org/lahman-database/'})));
  const extra=(localRecords===undefined?allRecords():[...publishedRecords(),...localRecords.map(r=>({...r,origin:'User supplied — unverified'}))]).filter(r=>r.player_id===career.id);
  const records=[...historical,...extra].sort((a,b)=>a.year-b.year||a.kind.localeCompare(b.kind)||a.club.localeCompare(b.club));
@@ -187,7 +197,7 @@ export function playerFinancialSummary(career,year,localRecords){
 export function playerSalaryPanel(career,year){
  const {contract,records,selected}=playerFinancialSummary(career,year);
  const salaryText=selected.length?selected.map(r=>'<p><strong>'+h(usd(r.amount))+'</strong> · '+h(LABELS[r.kind]??'Historical reported salary')+' · '+h(r.club)+' · '+h(r.origin)+' · '+sourceLink(r)+'</p>').join(''):'<p class="muted">No sourced salary for '+h(year)+'.</p>';
- const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>'+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
+ const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>Signing club: '+h(contract[2])+' · '+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
  const research='https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name);
  const spotrac='https://www.google.com/search?q='+encodeURIComponent('site:spotrac.com/mlb '+career.name+' contract salary');
  const rows=records.map(r=>[h(r.year),h(r.club),h(LABELS[r.kind]??'Historical reported salary'),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]);
