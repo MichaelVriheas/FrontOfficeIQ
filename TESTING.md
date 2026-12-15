@@ -29,3 +29,7 @@ Targeted checks verify mapped direct URLs, unmatched search fallback, historical
 ## Workspace UI 2.0
 
 `tests/ui-redesign.test.mjs` exercises chart gaps and negative/zero values, profile tabs and season selection markup, franchise cards, comparison cards, sliders, lineup and financial chart output. Fifteen targeted V8 rendering/validation checks and nine individual module syntax checks passed. Full Node test runner, production data build, browser/mobile checks and Cloudflare deployment not independently verified. The test fixtures use sample players; they do not constitute live player-stat verification.
+
+## December 14, 2026 — final project verification
+
+Twelve targeted checks against the current JavaScript modules passed in a V8 fixture environment: 2026 first-year CBT at $244M, $264M and $284M ($0, $4M and $10.4M respectively); unknown CBT input; $12M undiscounted modeled surplus for a $20M salary and 4 WAR at $8M/WAR; unknown contract input; pooled .220 AVG and .440 OPS for the 22-single/100-AB fixture; ERA ranking with ties and missing input; same-club trade invalidity; cross-club draft remaining unverified; new scenario validation; profile contract-tab markup. These are targeted checks, not a full Node test suite or deployed browser test. Michael reported that the presentation displayed without styling; after moving the CSS and JS into same-origin files, he confirmed the presentation worked. Classmate testing is not established by these checks.

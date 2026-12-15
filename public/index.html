@@ -63,10 +63,23 @@
         </div>
         <p class="solution-source">Historical data from the <a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a> through 2025. The 2026 regular season uses Retrosheet. The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>. <a href="/privacy.html">Privacy and browser storage</a></p><p class="small">FrontOfficeIQ is an independent, noncommercial educational project. It is not affiliated with MLB, its teams, Spotrac or other data providers.</p>
       </section>
-      <section class="testing" id="testing" aria-labelledby="testing-title">
+<section class="tool-directory" aria-labelledby="tool-directory-title"><h2 id="tool-directory-title">Explore the tools</h2><p>Each link opens a specific area of the live workspace. No registration is required.</p><div class="tool-directory-grid"><a class="tool-directory-card" href="/workspace/#overview"><strong>Overview dashboard <span aria-hidden="true">↗</span></strong><span>Explore league leaders and payroll comparisons.</span></a><a class="tool-directory-card" href="/workspace/#players"><strong>Player database <span aria-hidden="true">↗</span></strong><span>Filter players and open their historical, analytical and financial profiles.</span></a><a class="tool-directory-card" href="/workspace/#compare"><strong>Player comparison <span aria-hidden="true">↗</span></strong><span>Compare players, careers and selected time periods.</span></a><a class="tool-directory-card" href="/workspace/#valuation"><strong>Valuation lab <span aria-hidden="true">↗</span></strong><span>Rank players with customizable statistical weights.</span></a><a class="tool-directory-card" href="/workspace/#clubs"><strong>Franchise explorer <span aria-hidden="true">↗</span></strong><span>Explore team records, participants and financial references.</span></a><a class="tool-directory-card" href="/workspace/#scenario"><strong>Lineup and moves <span aria-hidden="true">↗</span></strong><span>Construct lineups and draft roster transactions.</span></a><a class="tool-directory-card" href="/workspace/#finance"><strong>Payroll and contracts <span aria-hidden="true">↗</span></strong><span>Model payroll, competitive balance tax and contract value.</span></a><a class="tool-directory-card" href="/workspace/#saved"><strong>Saved work <span aria-hidden="true">↗</span></strong><span>Reopen comparisons, watchlists, models and scenarios.</span></a><a class="tool-directory-card" href="/workspace/#sources"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Review data sources, coverage and calculation limitations.</span></a><a class="tool-directory-card" href="/workspace/#settings"><strong>Settings <span aria-hidden="true">↗</span></strong><span>Manage local data, imports, backups and appearance.</span></a></div></section>
+      <section class="testing final-testing" id="testing" aria-labelledby="testing-title">
         <h2 id="testing-title">Did it work?</h2>
-        <!-- Michael will supply his own observations after someone tries the tool. -->
-        <p>User testing is pending.</p>
+        <div>
+          <p>FrontOfficeIQ brings player research, comparisons, roster scenarios and financial modeling into one free workspace. It addresses the original problem, although the coverage of current player contracts and advanced metrics remains incomplete.</p>
+          <h3>Accuracy checks</h3>
+          <p>On December 14, 2026, 12 targeted development checks passed using the current calculation and validation code. For example:</p>
+          <ul>
+            <li>22 hits in 100 at-bats produced a .220 batting average and .440 OPS when all hits were singles and no walks or other on-base events were present.</li>
+            <li>A first-time 2026 CBT payor with $264 million in adjusted payroll produced a $4 million estimated tax.</li>
+            <li>A $20 million salary with 4 projected WAR at $8 million per WAR produced $12 million in modeled surplus value before discounting.</li>
+          </ul>
+          <p>Checks also covered missing inputs, valuation ranking, invalid and unverified trades, scenario validation and profile navigation. These are controlled development examples, not proof of complete player-data accuracy or a full production browser test. See <a href="/workspace/#sources">Data and methods</a> and <a href="https://github.com/MichaelVriheas/FrontOfficeIQ/blob/main/TESTING.md">the testing notes</a>.</p>
+          <h3>Testing and changes</h3>
+          <p>During review, Michael identified a problem with the presentation appearing as unstyled text. The presentation was changed to use separate CSS and JavaScript files compatible with the website's security policy. Michael confirmed that the corrected presentation worked.</p>
+          <p>Classmate testing and the student's own final reflection on using the research tools have not yet been documented.</p>
+        </div>
       </section>
     </div>
   </main>
