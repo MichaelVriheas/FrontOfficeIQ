@@ -1,5 +1,11 @@
 # Changelog
 
+## Correctness and 2026 coverage
+
+- Added the attributed 2026 regular season, dated game participation, club-specific splits, FIP and additional recorded metrics.
+- Corrected blank financial inputs and season-specific CBT behavior. Added a Rule 4 flag and clarified modeled versus reported financial values.
+- Added validated browser backup restoration, side-by-side scenario comparison and career and period player comparisons.
+
 ## Public workspace
 
 - Opened the workspace directly and moved saved work and preferences into the current browser.

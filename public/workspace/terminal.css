@@ -151,3 +151,5 @@ dialog::backdrop { background: #0a100caa; }
 }
 input[type=checkbox] { min-height: auto; width: auto; vertical-align: middle; }
 .pill button { margin-inline: 3px; min-height: 28px; }
+
+.season-credit { color: var(--muted); font-size: .8rem; margin: .65rem clamp(1rem, 3vw, 2rem) 0; }

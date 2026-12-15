@@ -1,9 +1,9 @@
-import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, saveWorkspaceEntry } from './storage.mjs';
-import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, transactionStatus } from './analysis.mjs';
-import { clubView, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, playerProfile, valuationView } from './research.mjs';
-import { draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView } from './scenarios.mjs';
+import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
+import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
+import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
+import { compareScenarios, draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView } from './scenarios.mjs';
 import { resources } from './resources.mjs';
-import { button, download, fold, h, heading, metrics, n, option, playerButton, usd } from './ui.mjs';
+import { button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
 
 const $ = selector => document.querySelector(selector);
 const views = new Set(['overview', 'saved', 'players', 'compare', 'valuation', 'clubs', 'club', 'scenario', 'finance', 'sources', 'settings']);
@@ -14,10 +14,13 @@ const comparisonColumns = {
 };
 const dataCache = new Map();
 const working = new Map();
+const appearanceDates = new Map();
+let clubDates;
 let index, season, team, seasonRequest, profileRequest, toastTimer;
 let view = 'overview', entries = new Map(), compare = [], compareRole = 'bat', compareEntry;
 let model = defaultModel('bat'), modelEntry, ranks = null;
-let activeProfile, activeScenario;
+let activeProfile, activeScenario, pendingBackup;
+let periodRows = [], periodRole = 'bat', periodQuery = '';
 const dialog = $('#dialog');
 const content = $('#view');
 
@@ -53,7 +56,7 @@ function closeDialog() {
   profileRequest = null;
   dialog.close();
 }
-dialog.addEventListener('close', () => { activeProfile = null; profileRequest = null; });
+dialog.addEventListener('close', () => { activeProfile = null; profileRequest = null; pendingBackup = null; });
 
 const watchlist = () => entries.get('watchlist')?.payload.players ?? [];
 const byName = id => index.players.find(row => row[0] === id)?.[1] ?? id;
@@ -100,6 +103,10 @@ async function selectSeason(year, preferredTeam) {
   if (seasonRequest !== key) return false;
   season = next;
   $('#season-select').value = year;
+  $('#sidebar-release').textContent = next.source?.name ?? 'SABR Lahman 2025';
+  $('#season-credit').textContent = next.source?.notice
+    ? next.source.notice + ' Release ' + next.source.release + ' · Games through ' + next.source.through
+    : 'SABR Lahman 2025 · Season statistics and coverage notes in Data and methods.';
   selectTeam(preferredTeam ?? team?.id);
   if (DB.team && !seasonTeam(DB.team)) DB.team = '';
   DB.page = 1;
@@ -149,7 +156,8 @@ function savedView() {
         button('open-entry', 'Open', e.id) + button('delete-entry', 'Delete', e.id) + '</li>').join('') + '</ul>' :
         '<p class="empty">Nothing saved yet.</p>') + '</section>';
   };
-  return heading('Saved work', 'Your work is saved in this browser.') +
+  return heading('Saved work', 'Your work is saved in this browser.',
+    [...entries.values()].filter(e => e.kind === 'scenario').length >= 2 ? button('compare-scenarios', 'Compare scenarios') : '') +
     '<div class="grid">' + group('scenario', 'Scenarios') + group('comparison', 'Comparisons') + group('model', 'Valuation models') + '</div>' +
     '<section class="panel"><h2>Watchlist</h2>' + (watchlist().length ?
       '<ul class="rows">' + watchlist().map(id => '<li><span>' + playerButton({ id, name: byName(id) }) + '</span>' +
@@ -162,7 +170,7 @@ function settingsView() {
     '<div class="grid"><section class="panel"><h2>Preferences</h2><label>Theme<select id="theme-select">' +
     option('dark', 'Dark', pref) + option('light', 'Light', pref) + '</select></label></section>' +
     '<section class="panel"><h2>Browser storage</h2><div class="actions">' +
-    button('export-workspace', 'Export saved work') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
+    button('export-workspace', 'Export saved work') + button('import-workspace-dialog', 'Import backup') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
     '<a class="button" href="/privacy.html">Privacy</a></div></section></div>';
 }
 
@@ -178,14 +186,20 @@ function render() {
     case 'club': {
       const current = team;
       const year = season.year;
+      const key = year + '-' + current.id;
+      clubDates = null;
       content.innerHTML = clubView(season, current, null);
-      data('franchise/' + current.franchise).then(records => {
-        if (view === 'club' && current === team && year === season.year) content.innerHTML = clubView(season, current, records);
-      }).catch(() => {});
+      const appearanceData = season.source?.name === 'Retrosheet' ? data('appearances/' + key).catch(() => null) : null;
+      Promise.all([data('franchise/' + current.franchise).catch(() => null), appearanceData]).then(([records, dates]) => {
+        if (view !== 'club' || current !== team || year !== season.year) return;
+        clubDates = dates;
+        const date = appearanceDates.get(key) ?? Object.keys(dates ?? {}).at(-1);
+        content.innerHTML = clubView(season, current, records, dates, date);
+      });
       break;
     }
     case 'scenario': { const s = currentScenario(); content.innerHTML = scenarioView(season, team, s.payload, s.entry); break; }
-    case 'finance': { const s = currentScenario(); content.innerHTML = financeView(team, s.payload, s.entry); break; }
+    case 'finance': { const s = currentScenario(); content.innerHTML = financeView(team, s.payload, s.entry, season.players); break; }
     case 'sources': content.innerHTML = resources(index); break;
     case 'settings': content.innerHTML = settingsView(); break;
   }
@@ -329,7 +343,7 @@ function changeFinanceYears(add) {
   const current = currentScenario().payload;
   const next = readFinance($('#finance-form'), current.finance);
   if (!next) return;
-  if (add && next.contract.length < 20) next.contract.push({ salary: 0, war: 0 });
+  if (add && next.contract.length < 20) next.contract.push({ salary: null, war: null });
   if (!add && next.contract.length > 1) next.contract.pop();
   current.finance = next;
   render();
@@ -390,6 +404,24 @@ const actions = {
     if (!compare.includes(id)) toggleCompare(id);
     open('compare');
   },
+  'period-comparison': () => {
+    periodRows = compare.map(id => ({ id, start: season.year, end: season.year, career: false }));
+    periodRole = compareRole;
+    periodQuery = '';
+    renderPeriodForm();
+  },
+  'add-period-player': id => {
+    if (periodRows.length >= 4) return;
+    periodRows.push({ id, start: season.year, end: season.year, career: true });
+    periodQuery = '';
+    renderPeriodForm();
+    $('#period-player-search').focus();
+  },
+  'remove-period-player': index => {
+    periodRows.splice(Number(index), 1);
+    renderPeriodForm();
+    $('#period-player-search').focus();
+  },
   'save-comparison': () => {
     const initial = compareEntry?.payload.name ?? compare.slice(0, 2).map(byName).join(' / ');
     openDialog('Save comparison', '<form id="compare-save"><label>Name<input required maxlength="80" name="name" value="' +
@@ -407,7 +439,7 @@ const actions = {
   'export-model': () => {
     const next = readModel();
     if (!next) return;
-    const report = { season: season.year, source: 'SABR Lahman 2025', license: index.license, model: next,
+    const report = { season: season.year, source: sourceCredit(season), model: next,
       rankings: scorePlayers(season.players, next).map(r => ({ id: r.player.id, name: r.player.name, score: r.score })) };
     download('frontofficeiq-valuation-' + season.year + '.json', JSON.stringify(report, null, 2), 'application/json');
   },
@@ -431,25 +463,153 @@ const actions = {
     const saved = [...loadWorkspace().values()];
     download('frontofficeiq-workspace.json', JSON.stringify({ version: 1, entries: saved }, null, 2), 'application/json');
   },
+  'compare-scenarios': () => {
+    const saved = [...entries.values()].filter(entry => entry.kind === 'scenario');
+    const choices = selected => saved.map(entry => option(entry.id,
+      entry.payload.name + ' · ' + entry.payload.team + ' ' + entry.payload.season, selected)).join('');
+    openDialog('Compare saved scenarios', '<div class="form-fields"><label>First scenario<select id="compare-scenario-first">' +
+      choices(saved[0].id) + '</select></label><label>Second scenario<select id="compare-scenario-second">' +
+      choices(saved[1].id) + '</select></label></div><div id="scenario-comparison"></div>');
+    updateScenarioComparison();
+  },
+  'import-workspace-dialog': () => {
+    pendingBackup = null;
+    openDialog('Import a workspace backup', '<label for="backup-file">FrontOfficeIQ JSON export</label>' +
+      '<input type="file" id="backup-file" accept=".json,application/json">' +
+      '<p id="backup-status" role="status">Select an export to preview its contents.</p>' +
+      '<div class="form-actions"><button type="button" data-action="import-backup" disabled>Add missing entries</button>' +
+      '<button type="button" data-action="replace-backup-dialog" class="danger" disabled>Replace saved work</button></div>');
+  },
+  'import-backup': () => {
+    if (!pendingBackup) return;
+    const count = entries.size;
+    entries = restoreWorkspace(pendingBackup);
+    settingAction(entries.get('preferences')?.payload.theme);
+    closeDialog();
+    render();
+    toast(Math.max(0, entries.size - count) + ' saved entries added.');
+  },
+  'replace-backup-dialog': () => {
+    if (!pendingBackup) return;
+    openDialog('Replace saved work', '<p>This replaces every saved entry in this browser with this backup. Export your current work first if you need to keep a copy.</p>' +
+      '<div class="form-actions">' + button('replace-backup', 'Replace saved work', '', 'danger') + '</div>');
+  },
+  'replace-backup': () => {
+    if (!pendingBackup) return;
+    entries = restoreWorkspace(pendingBackup, true);
+    resetWorkingState();
+    closeDialog();
+    render();
+    toast('Workspace restored from backup.');
+  },
   'clear-workspace-dialog': () => openDialog('Clear saved work',
     '<p>This will remove FrontOfficeIQ scenarios, comparisons, models, your watchlist and your theme from this browser.</p>' +
     '<div class="form-actions">' + button('clear-workspace', 'Clear saved work', '', 'danger') + '</div>'),
   'clear-workspace': () => {
     clearWorkspace();
     entries.clear();
-    working.clear();
-    activeScenario = null;
-    compare = [];
-    compareEntry = null;
-    model = defaultModel('bat');
-    modelEntry = null;
-    ranks = null;
-    settingAction('dark');
+    resetWorkingState();
     closeDialog();
     render();
     toast('Saved work cleared from this browser.');
   },
 };
+
+function renderPeriodForm() {
+  const slots = periodRows.map((period, index) => {
+    const suffix = String(index + 1);
+    const selection = period.career ? ' checked' : '';
+    const disabled = period.career ? ' disabled' : '';
+    return '<fieldset class="form-fields"><legend>' + h(byName(period.id)) + '</legend>' +
+      '<label><span><input type="checkbox" name="career-' + suffix + '" data-period="' + index + '"' + selection + '> Entire career</span></label>' +
+      '<label>First season<input name="start-' + suffix + '" type="number" min="' + indexYears()[0] + '" max="' + indexYears()[1] +
+      '" value="' + h(period.start) + '" data-period="' + index + '" required' + disabled + '></label>' +
+      '<label>Last season<input name="end-' + suffix + '" type="number" min="' + indexYears()[0] + '" max="' + indexYears()[1] +
+      '" value="' + h(period.end) + '" data-period="' + index + '" required' + disabled + '></label>' +
+      button('remove-period-player', 'Remove ' + byName(period.id), index) + '</fieldset>';
+  }).join('');
+  openDialog('Compare careers or periods', '<form id="period-form"><label>Search historical players<input type="search" id="period-player-search" value="' +
+    h(periodQuery) + '"></label><div id="period-player-results"></div><label>Metric group<select id="period-role">' +
+    option('bat', 'Hitters', periodRole) + option('pitch', 'Pitchers', periodRole) + '</select></label>' +
+    slots + '<div class="form-actions"><button type="submit" class="primary"' + (periodRows.length < 2 ? ' disabled' : '') +
+    '>Compare periods</button></div><div id="period-results" aria-live="polite"></div></form>');
+  renderPeriodHits();
+}
+
+const indexYears = () => [index.seasons[0], index.seasons.at(-1)];
+
+function renderPeriodHits() {
+  const q = fold(periodQuery);
+  const output = $('#period-player-results');
+  if (periodRows.length >= 4) {
+    output.textContent = 'Remove a selection to add another player or period.';
+    return;
+  }
+  const matches = q ? index.players.filter(p => fold(p[1]).includes(q)).slice(0, 8) : [];
+  output.innerHTML = matches.map(([id, name, first, last]) =>
+    button('add-period-player', name + ' · ' + first + '–' + last, id)).join(' ') ||
+    (q ? '<p class="muted">No matching players.</p>' : '<p class="muted">Add two to four players or periods.</p>');
+}
+
+async function renderPeriodComparison(form) {
+  const input = new FormData(form);
+  const selections = periodRows.map((period, i) => {
+    const suffix = String(i + 1);
+    const [from, to] = period.career ? indexYears() : [Number(input.get('start-' + suffix)), Number(input.get('end-' + suffix))];
+    return { ...period, from, to };
+  });
+  if (selections.some(p => p.from > p.to)) { toast('The first season must be at or before the last season.'); return; }
+  const role = periodRole;
+  const careers = await Promise.all(selections.map(p => data('career/' + p.id.slice(0, 2)).then(bucket => bucket[p.id])));
+  if (form !== $('#period-form') || role !== periodRole) return;
+  const periods = careers.map((career, i) => summarizePeriod(career, role, selections[i].from, selections[i].to));
+  const sample = ['Recorded seasons', ...periods.map(p => h(p.years.join(', ') || 'None'))];
+  const clubs = ['Clubs', ...periods.map(p => h(p.clubs.join(' / ') || '—'))];
+  const values = getMetrics(role).map(([key, label, unit]) => [label, ...periods.map(p => [stat(p.stats[key], unit), 'numeric'])]);
+  $('#period-results').innerHTML =
+    '<p class="muted">Rates are rebuilt from recorded totals. Period FIP is weighted by innings. Figures lack era and park adjustments.</p>' +
+    table('Career and period comparison', ['Metric', ...selections.map((p, i) => careers[i].name + ' · ' + (p.career ? 'Career' : p.from + '–' + p.to))],
+      [sample, clubs, ...values]);
+}
+
+function resetWorkingState() {
+  working.clear();
+  activeScenario = null;
+  compare = [];
+  compareEntry = null;
+  model = defaultModel('bat');
+  modelEntry = null;
+  ranks = null;
+  settingAction(entries.get('preferences')?.payload.theme);
+}
+
+function updateScenarioComparison() {
+  const first = entries.get($('#compare-scenario-first').value);
+  const second = entries.get($('#compare-scenario-second').value);
+  $('#scenario-comparison').innerHTML = first.id === second.id
+    ? '<p class="notice">Choose two different scenarios.</p>'
+    : compareScenarios([first, second], (id, year) => year === season.year ? seasonTeam(id)?.name ?? id : id);
+}
+
+async function previewBackup(input) {
+  pendingBackup = null;
+  const status = $('#backup-status');
+  const buttons = [...dialog.querySelectorAll('[data-action="import-backup"], [data-action="replace-backup-dialog"]')];
+  for (const control of buttons) control.disabled = true;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 10 * 1024 * 1024) throw new Error('Choose a workspace backup under 10 MB.');
+    const parsed = parseWorkspaceBackup(await file.text(), index.seasons);
+    if (input !== $('#backup-file') || file !== input.files[0]) return;
+    const conflicts = [...parsed.keys()].filter(id => entries.has(id)).length;
+    pendingBackup = parsed;
+    status.textContent = parsed.size + ' entries in the backup. ' + conflicts + ' match IDs already saved.';
+    for (const control of buttons) control.disabled = false;
+  } catch (error) {
+    if (input === $('#backup-file') && file === input.files[0]) status.textContent = error.message;
+  }
+}
 
 document.addEventListener('click', async event => {
   const node = event.target.closest('button');
@@ -467,6 +627,7 @@ document.addEventListener('click', async event => {
 document.addEventListener('input', event => {
   const target = event.target;
   if (target.id === 'global-query') renderSearch(target.value);
+  if (target.id === 'period-player-search') { periodQuery = target.value; renderPeriodHits(); }
   if (target.id === 'compare-search') $('#compare-hits').innerHTML = comparisonHits(season, target.value, compare);
   if (target.form?.id === 'player-filters' && target.name === 'query') updatePlayerFilters(target.form);
   if (target.id === 'scenario-name') currentScenario().payload.name = target.value;
@@ -479,6 +640,22 @@ document.addEventListener('change', async event => {
   try {
     if (t.id === 'season-select') {
       try { await selectSeason(Number(t.value)); } catch (error) { t.value = season.year; throw error; }
+    }
+    if (t.id === 'period-role') periodRole = t.value;
+    if (t.dataset.period !== undefined) {
+      const row = periodRows[Number(t.dataset.period)];
+      const field = t.name.split('-')[0];
+      row[field] = field === 'career' ? t.checked : t.value;
+      if (field === 'career') {
+        const inputs = t.closest('fieldset').querySelectorAll('input[type="number"]');
+        for (const input of inputs) input.disabled = t.checked;
+      }
+    }
+    if (t.id === 'backup-file') await previewBackup(t);
+    if (['compare-scenario-first', 'compare-scenario-second'].includes(t.id)) updateScenarioComparison();
+    if (t.id === 'appearance-date' && clubDates) {
+      appearanceDates.set(season.year + '-' + team.id, t.value);
+      $('#appearance-players').innerHTML = appearancePlayers(season, clubDates[t.value]);
     }
     if (t.form?.id === 'player-filters' && t.name !== 'query') updatePlayerFilters(t.form);
     if (t.dataset.dbColumn) { toggleColumn(DB.columns, DB.role, t.dataset.dbColumn, t.checked); updateDatabase(); }
@@ -499,7 +676,7 @@ document.addEventListener('change', async event => {
     if (t.form?.id === 'finance-form' && t.form.checkValidity()) {
       const { payload } = currentScenario();
       payload.finance = readFinance(t.form, payload.finance);
-      $('#finance-report').innerHTML = financeReport(payload.finance, team);
+      $('#finance-report').innerHTML = financeReport(payload.finance, team, season.year, season.players);
     }
     if (t.id === 'theme-select') {
       await save('preferences', { theme: t.value }, entries.get('preferences'), 'preferences');
@@ -511,7 +688,7 @@ document.addEventListener('change', async event => {
 
 document.addEventListener('submit', async event => {
   const form = event.target;
-  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save'].includes(form.id)) return;
+  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save', 'period-form'].includes(form.id)) return;
   event.preventDefault();
   const submit = event.submitter;
   if (submit) submit.disabled = true;
@@ -532,8 +709,9 @@ document.addEventListener('submit', async event => {
     if (form.id === 'finance-form') {
       const { payload } = currentScenario();
       const next = readFinance(form, payload.finance);
-      if (next) { payload.finance = next; $('#finance-report').innerHTML = financeReport(next, team); }
+      if (next) { payload.finance = next; $('#finance-report').innerHTML = financeReport(next, team, season.year, season.players); }
     }
+    if (form.id === 'period-form') await renderPeriodComparison(form);
     if (form.id === 'compare-save') {
       const name = new FormData(form).get('name').trim();
       if (!name) { toast('Enter a comparison name.'); return; }
@@ -558,7 +736,6 @@ async function start() {
     index = await data('index');
     try { entries = loadWorkspace(); } catch (error) { toast(error.message); }
     settingAction(entries.get('preferences')?.payload.theme);
-    $('#sidebar-release').textContent = index.release;
     $('#season-select').innerHTML = [...index.seasons].reverse().map(year => option(year, year, index.seasons.at(-1))).join('');
     await selectSeason(index.seasons.at(-1), 'SFN');
     const initial = location.hash.slice(1);

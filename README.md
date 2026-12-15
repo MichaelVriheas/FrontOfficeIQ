@@ -13,7 +13,7 @@ npm test
 npm run dev
 ```
 
-The landing page and workspace are open to visitors. Scenarios, comparisons, models, watchlist and theme are saved in the current browser. Workspace Settings offers a JSON export and a browser storage reset.
+The landing page and workspace are open to visitors. Scenarios, comparisons, models, watchlist and theme are saved in the current browser. Workspace Settings offers JSON backup export, validated restore and a browser storage reset.
 
 ## Deploy to Cloudflare
 
@@ -21,11 +21,11 @@ The `frontofficeiq` Worker serves the static build in `public`. Its Git integrat
 
 ## Coverage
 
-- Licensed regular-season data from 1871–2025 and recorded salary rows from 1985–2016.
+- Regular-season data from SABR (1871–2025) and Retrosheet (2026), with reported salary rows from 1985–2016.
 - The lineup tool uses recorded season participation. Transaction proposals remain drafts when verification requires additional eligibility, contract or roster records.
 - The site uses user-supplied financial inputs and keeps cash payroll, CBT payroll and estimated tax distinct.
 - The source data builds locally from a pinned CSV release and is deployed as indexed static assets.
 
 Michael's original three-part problem statement appears at the top of the public home page. The “Did it work?” section is reserved for his own account of real use and changes made after feedback.
 
-See [product scope](PRODUCT.md), [architecture](ARCHITECTURE.md), [design](DESIGN_SYSTEM.md), [database](DATABASE.md), [data sources](DATA_SOURCES.md), [methodology](METHODOLOGY.md), [rules](MLB_RULES.md), [security](SECURITY.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [testing](TESTING.md).
+See the [audit](AUDIT.md), [product scope](PRODUCT.md), [architecture](ARCHITECTURE.md), [design](DESIGN_SYSTEM.md), [database](DATABASE.md), [data sources](DATA_SOURCES.md), [methodology](METHODOLOGY.md), [rules](MLB_RULES.md), [security](SECURITY.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [testing](TESTING.md).

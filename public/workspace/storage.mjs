@@ -56,3 +56,36 @@ export function clearWorkspace() {
     throw new Error(writeError);
   }
 }
+
+export function parseWorkspaceBackup(text, seasons) {
+  let backup;
+  try {
+    backup = JSON.parse(text);
+  } catch {
+    throw new Error('This file does not contain valid JSON.');
+  }
+  if (backup?.version !== 1 || !Array.isArray(backup.entries)) throw new Error('Choose a FrontOfficeIQ version 1 export.');
+  const entries = new Map();
+  for (const entry of backup.entries) {
+    if (!validEntry(entry?.id, entry) || entry.revision < 1 || typeof entry.updatedAt !== 'string' ||
+        !Number.isFinite(Date.parse(entry.updatedAt)) ||
+        (entry.payload.season !== undefined && !seasons.includes(entry.payload.season))) {
+      throw new Error('The backup contains an invalid or unsupported entry. Nothing was imported.');
+    }
+    if (entries.has(entry.id)) throw new Error('The backup contains duplicate entry IDs. Nothing was imported.');
+    entries.set(entry.id, entry);
+  }
+  return entries;
+}
+
+export function restoreWorkspace(backup, replace = false) {
+  const entries = replace ? new Map() : loadWorkspace();
+  // Assign fresh revisions so stale tabs cannot overwrite restored versions.
+  for (const [id, entry] of backup) {
+    if (entries.has(id)) continue;
+    const revision = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000000 + 1;
+    entries.set(id, { ...entry, revision });
+  }
+  persist(entries);
+  return entries;
+}
