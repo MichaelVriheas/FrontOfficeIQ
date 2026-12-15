@@ -1,5 +1,6 @@
 import { analyzeLineup, contractEstimate, LINEUP_POSITIONS, TAX_THRESHOLDS, taxEstimate, transactionStatus } from './analysis.mjs';
 import { button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
+import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const EMPTY_ROW = () => ({ id: '', position: '' });
 
@@ -58,7 +59,8 @@ export function scenarioView(season, team, s, entry) {
   const drafts = s.drafts.map((d, i) => {
     const result = transactionStatus(d);
     const player = season.players.find(p => p.id === d.player)?.name;
-    return [h(MOVE_TYPES.find(([key]) => key === d.kind)?.[1]), h(player || d.label || missing),
+    const count = (d.tradeOut?.length ?? 0) + (d.tradeIn?.length ?? 0);
+    return [h(MOVE_TYPES.find(([key]) => key === d.kind)?.[1]), h(d.label || player || (count ? count + ' players' : missing)),
       h(d.from && d.to ? d.from + ' → ' + d.to : d.from || d.to || missing),
       '<span class="pill warning">' + h(result.status) + '</span>',
       [button('show-draft', 'Details', i) + button('remove-draft', 'Remove', i), 'actions']];
@@ -81,8 +83,23 @@ export function draftForm(season, team, initial = {}) {
     '<label>From club<select name="from">' + clubOptions(initial.from ?? team.id) + '</select></label>' +
     '<label>Receiving club<select name="to">' + clubOptions(initial.to ?? '') + '</select></label>' +
     '<label class="wide">Target label<input name="label" maxlength="80" value="' + h(initial.label) + '"></label>' +
+    '<div id="trade-participants" class="wide"></div>' +
     '<label class="wide">Terms and notes<textarea name="note" rows="4" maxlength="1500">' + h(initial.note) + '</textarea></label></div>' +
     '<div id="draft-status" aria-live="polite"></div><div class="form-actions"><button class="primary" type="submit">Add to scenario</button></div></form>';
+}
+
+export function tradeParticipants(season, draft) {
+  if (draft.kind !== 'trade') return '';
+  const side = (club, key, label) => {
+    const selected = draft[key] ?? [];
+    const choices = season.players.filter(p => Object.hasOwn(p.clubs, club)).sort((a, b) => a.name.localeCompare(b.name));
+    const options = choices.map(p => option(p.id, p.name, selected.includes(p.id) ? p.id : '')).join('');
+    return '<label>' + label + '<select name="' + key + '" multiple size="6"' + (options ? '' : ' disabled') + '>' + options + '</select></label>';
+  };
+  return '<fieldset><legend>Trade package</legend><p class="muted">Select up to ' + TRADE_SIDE_LIMIT +
+    ' players on each side. Choices come from recorded season appearances. Include players outside that pool in the notes.</p>' +
+    '<div class="form-fields">' + side(draft.from, 'tradeOut', 'Outgoing players') +
+    side(draft.to, 'tradeIn', 'Incoming players') + '</div></fieldset>';
 }
 
 const dollar = (name, label, value, max = 2000) => '<label>' + h(label) + '<input type="number" min="0" max="' + max +
