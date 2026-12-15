@@ -61,7 +61,7 @@ def load(path, read_csv, previous_clubs, people, data):
             if player_id in people:
                 raise ValueError(f"Conflicting player ID {player_id}")
             identities[retro] = player_id
-            people[player_id] = dict(playerID=player_id, nameFirst=row["first"], nameLast=row["last"],
+            people[player_id] = dict(playerID=player_id, retroID=retro, nameFirst=row["first"], nameLast=row["last"],
                 birthYear="", birthMonth="", birthDay="", bats=row["bat"], throws=row["throw"], debut="", finalGame="")
 
         clubs = {code: {**previous, "park": None, "salary": None, "w": 0, "l": 0,

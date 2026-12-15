@@ -1,5 +1,10 @@
 # Changelog
 
+## Statcast integration
+
+- Added optional MLBAM ID crosswalk, local Savant leaderboard CSV import with validation, source-separated player profile analytics and pitch arsenal tables, and single-season Statcast metrics in database, comparison and valuation tools. No public data snapshot bundled.
+
+
 ## Expanded player analytics
 
 - Added independent batting, baserunning and pitching analytics; wOBA/wRAA/wRC (2008–2026 with complete inputs); season-relative non-park-adjusted indexes; historical fielding and descriptive defensive rates.

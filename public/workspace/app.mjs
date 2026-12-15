@@ -1,3 +1,4 @@
+import {setSavantIds,loadSavant,installPublishedSavant,parseSavantCSV,saveSavant,clearSavant,exportSavant,importSavantBackup,enrichSavantSeason,enrichSavantCareer,savantSettings} from './savant.mjs';
 import { installFinancialDataset, financialSettings, tradeFinancialSummary, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
@@ -35,7 +36,7 @@ function data(path) {
     dataCache.set(path, result);
     if (dataCache.size > 14) dataCache.delete(dataCache.keys().next().value);
   }
-  return dataCache.get(path);
+  return dataCache.get(path).then(raw=>path.startsWith('season/')?enrichSavantSeason(raw):path.startsWith('career/')?Object.fromEntries(Object.entries(raw).map(([id,c])=>[id,enrichSavantCareer(c)])):raw);
 }
 
 function toast(message) {
@@ -186,7 +187,7 @@ function settingsView() {
     option('dark', 'Dark', pref) + option('light', 'Light', pref) + '</select></label></section>' +
     '<section class="panel"><h2>Browser storage</h2><div class="actions">' +
     button('export-workspace', 'Export saved work') + button('import-workspace-dialog', 'Import backup') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
-    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>' + financialSettings();
+    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>' + financialSettings() + savantSettings(season.year,index.seasons);
 }
 
 function render() {
@@ -503,6 +504,23 @@ const actions = {
     render();
     toast('Saved entry deleted.');
   },
+  'sc-import': async () => {
+    if(!$('#sc-confirm').checked)throw Error('Confirm the CSV is a combined regular-season leaderboard.');
+    const file=$('#sc-file').files[0];if(!file||file.size>2000000)throw Error('Select a CSV under 2 MB.');
+    const year=Number($('#sc-year').value),role=$('#sc-role').value;
+    const s=await data('season/'+year);
+    const result=parseSavantCSV(await file.text(),year,role,s);
+    if(!window.confirm('Import '+result.records.length+' matched records? '+result.skipped+' rows skipped. Matching local metrics will be updated.'))return;
+    const count=saveSavant(result.records);season=await data('season/'+season.year);ranks=null;render();toast('Statcast imported: '+count+' local records.');
+  },
+  'sc-export': () => download('frontofficeiq-statcast.json',exportSavant(),'application/json'),
+  'sc-restore': async () => {
+    const file=$('#sc-backup').files[0];if(!file||file.size>6000000)throw Error('Choose a valid backup under 6 MB.');
+    const rows=importSavantBackup(await file.text());
+    if(!window.confirm('Merge '+rows.length+' Statcast backup records?'))return;
+    saveSavant(rows);season=await data('season/'+season.year);ranks=null;render();toast('Statcast backup restored.');
+  },
+  'sc-clear': async () => {if(window.confirm('Clear imported Statcast data from this browser?')){clearSavant();season=await data('season/'+season.year);ranks=null;render();toast('Statcast cleared.');}},
   'financial-template': () => download('frontofficeiq-financial-template.csv', HEADERS.join(',')+'\r\n', 'text/csv;charset=utf-8'),
   'financial-import': async () => {
     const file=$('#financial-file').files[0];
@@ -811,6 +829,8 @@ document.addEventListener('keydown', event => {
 async function start() {
   try {
     index = await data('index');
+    try {setSavantIds((await data('mlbam-map')).ids);loadSavant();} catch(error){console.warn('Statcast crosswalk or local storage unavailable',error.message);}
+    try {installPublishedSavant((await data('statcast-authorized')).records);} catch(error){console.info('No authorized public Statcast snapshot installed.');}
     try { installFinancialDataset(await data('financial-records'),new Map(index.players.map(p=>[p[0],p[1]]))); } catch(error) { console.warn('Optional salary snapshot unavailable',error.message); }
     try { entries = loadWorkspace(); } catch (error) { toast(error.message); }
     settingAction(entries.get('preferences')?.payload.theme);
