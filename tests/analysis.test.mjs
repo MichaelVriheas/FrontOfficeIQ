@@ -43,6 +43,22 @@ test('draft transactions fail closed and lineup checks do not imply roster legal
   assert.equal(result.issues.length, 3);
 });
 
+test('multi-player trade drafts preserve legacy drafts and fail closed with complete packages', async () => {
+  const { newScenario } = await import('../public/workspace/scenarios.mjs');
+  const legacy = { kind: 'trade', player: 'judgeaa01', from: 'NYA', to: 'BOS', label: '', note: '' };
+  const proposal = { ...legacy, player: '', tradeOut: ['judgeaa01', 'ruthba01'], tradeIn: ['yastrca01'] };
+  const payload = newScenario(2026, { id: 'NYA', name: 'Yankees' });
+  payload.drafts = [legacy, proposal];
+  const valid = () => validEntry(crypto.randomUUID(), { kind: 'scenario', revision: 1, payload });
+  assert.equal(valid(), true);
+  assert.equal(transactionStatus(proposal).status, 'Unable to validate');
+  assert.equal(transactionStatus({ ...proposal, tradeIn: ['judgeaa01'] }).status, 'Invalid');
+  payload.drafts[1] = { ...proposal, tradeOut: ['judgeaa01', 'judgeaa01'] };
+  assert.equal(valid(), false);
+  payload.drafts[1] = { ...proposal, kind: 'release' };
+  assert.equal(valid(), false);
+});
+
 test('entry validation rejects unknown fields that affect formulas and duplicate watch records', () => {
   assert.equal(validEntry('watchlist', { kind: 'watchlist', revision: 0, payload: { players: ['judgeaa01', 'judgeaa01'] } }), false);
   assert.equal(validEntry('preferences', { kind: 'preferences', revision: 0, payload: { theme: 'light' } }), true);
