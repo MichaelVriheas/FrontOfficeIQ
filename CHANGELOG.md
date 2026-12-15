@@ -1,5 +1,10 @@
 # Changelog
 
+## Expanded salary snapshots
+
+- Added 248 selected 2026 AP compensation observations across all 30 organizations for identity-matched import, optional 2019/2024 educational salary ingestion, transparent coverage counts, and player-specific Spotrac research links. Sources and user inputs remain separate.
+
+
 ## Player profile salary and contract display
 
 - Moved source-linked salary and contract information above career tables; unified historical and newer salary records into one payment history.

@@ -1,0 +1,1248 @@
+{
+  "year": 2026,
+  "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires",
+  "supplement": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries",
+  "description": "Selected factual compensation observations from AP opening-day reporting; not all 942 players. Some deferred amounts are discounted. Includes prorated signing bonuses and guaranteed income; not cash salary or CBT.",
+  "rows": [
+    {
+      "name": "Luis Severino",
+      "club": "Athletics",
+      "amount": 25000000
+    },
+    {
+      "name": "Jeff McNeil",
+      "club": "Athletics",
+      "amount": 16250000
+    },
+    {
+      "name": "Jeffrey Springs",
+      "club": "Athletics",
+      "amount": 10500000
+    },
+    {
+      "name": "Brent Rooker",
+      "club": "Athletics",
+      "amount": 8000000
+    },
+    {
+      "name": "Aaron Civale",
+      "club": "Athletics",
+      "amount": 6000000
+    },
+    {
+      "name": "Shea Langeliers",
+      "club": "Athletics",
+      "amount": 5250000
+    },
+    {
+      "name": "Lawrence Butler",
+      "club": "Athletics",
+      "amount": 3678571
+    },
+    {
+      "name": "Tyler Soderstrom",
+      "club": "Athletics",
+      "amount": 1428571
+    },
+    {
+      "name": "Jacob Wilson",
+      "club": "Athletics",
+      "amount": 1428571
+    },
+    {
+      "name": "Nick Kurtz",
+      "club": "Athletics",
+      "amount": 785000
+    },
+    {
+      "name": "Pete Alonso",
+      "club": "Orioles",
+      "amount": 21000000
+    },
+    {
+      "name": "Chris Bassitt",
+      "club": "Orioles",
+      "amount": 18500000
+    },
+    {
+      "name": "Tyler O’Neill",
+      "club": "Orioles",
+      "amount": 16500000
+    },
+    {
+      "name": "Ryan Helsley",
+      "club": "Orioles",
+      "amount": 14000000
+    },
+    {
+      "name": "Taylor Ward",
+      "club": "Orioles",
+      "amount": 12175000
+    },
+    {
+      "name": "Gunnar Henderson",
+      "club": "Orioles",
+      "amount": 8500000
+    },
+    {
+      "name": "Adley Rutschman",
+      "club": "Orioles",
+      "amount": 7250000
+    },
+    {
+      "name": "Ryan Mountcastle",
+      "club": "Orioles",
+      "amount": 6787000
+    },
+    {
+      "name": "Colton Cowser",
+      "club": "Orioles",
+      "amount": 801500
+    },
+    {
+      "name": "Jackson Holliday",
+      "club": "Orioles",
+      "amount": 802200
+    },
+    {
+      "name": "Sonny Gray",
+      "club": "Red Sox",
+      "amount": 31000000
+    },
+    {
+      "name": "Trevor Story",
+      "club": "Red Sox",
+      "amount": 25000000
+    },
+    {
+      "name": "Garrett Crochet",
+      "club": "Red Sox",
+      "amount": 24800000
+    },
+    {
+      "name": "Masataka Yoshida",
+      "club": "Red Sox",
+      "amount": 18600000
+    },
+    {
+      "name": "Willson Contreras",
+      "club": "Red Sox",
+      "amount": 18000000
+    },
+    {
+      "name": "Jarren Duran",
+      "club": "Red Sox",
+      "amount": 7700000
+    },
+    {
+      "name": "Ranger Suarez",
+      "club": "Red Sox",
+      "amount": 7600000
+    },
+    {
+      "name": "Roman Anthony",
+      "club": "Red Sox",
+      "amount": 2625000
+    },
+    {
+      "name": "Ceddanne Rafaela",
+      "club": "Red Sox",
+      "amount": 2250000
+    },
+    {
+      "name": "Wilyer Abreu",
+      "club": "Red Sox",
+      "amount": 810000
+    },
+    {
+      "name": "Marcelo Mayer",
+      "club": "Red Sox",
+      "amount": 783500
+    },
+    {
+      "name": "Andrew Benintendi",
+      "club": "White Sox",
+      "amount": 17100000
+    },
+    {
+      "name": "Munetaka Murakami",
+      "club": "White Sox",
+      "amount": 16500000
+    },
+    {
+      "name": "Jordan Hicks",
+      "club": "White Sox",
+      "amount": 12500000
+    },
+    {
+      "name": "Seranthony Domínguez",
+      "club": "White Sox",
+      "amount": 7500000
+    },
+    {
+      "name": "Austin Hays",
+      "club": "White Sox",
+      "amount": 5000000
+    },
+    {
+      "name": "Colson Montgomery",
+      "club": "White Sox",
+      "amount": 798500
+    },
+    {
+      "name": "Kyle Teel",
+      "club": "White Sox",
+      "amount": 788050
+    },
+    {
+      "name": "Miguel Vargas",
+      "club": "White Sox",
+      "amount": 805700
+    },
+    {
+      "name": "José Ramírez",
+      "club": "Guardians",
+      "amount": 18356582
+    },
+    {
+      "name": "Steven Kwan",
+      "club": "Guardians",
+      "amount": 7725000
+    },
+    {
+      "name": "Tanner Bibee",
+      "club": "Guardians",
+      "amount": 4400000
+    },
+    {
+      "name": "Bo Naylor",
+      "club": "Guardians",
+      "amount": 824900
+    },
+    {
+      "name": "Cade Smith",
+      "club": "Guardians",
+      "amount": 824600
+    },
+    {
+      "name": "Gavin Williams",
+      "club": "Guardians",
+      "amount": 822200
+    },
+    {
+      "name": "Kyle Manzardo",
+      "club": "Guardians",
+      "amount": 798300
+    },
+    {
+      "name": "Chase DeLauter",
+      "club": "Guardians",
+      "amount": 780000
+    },
+    {
+      "name": "Tarik Skubal",
+      "club": "Tigers",
+      "amount": 32000000
+    },
+    {
+      "name": "Javier Báez",
+      "club": "Tigers",
+      "amount": 24000000
+    },
+    {
+      "name": "Framber Valdez",
+      "club": "Tigers",
+      "amount": 22702360
+    },
+    {
+      "name": "Gleyber Torres",
+      "club": "Tigers",
+      "amount": 22025000
+    },
+    {
+      "name": "Jack Flaherty",
+      "club": "Tigers",
+      "amount": 20000000
+    },
+    {
+      "name": "Riley Greene",
+      "club": "Tigers",
+      "amount": 5000000
+    },
+    {
+      "name": "Colt Keith",
+      "club": "Tigers",
+      "amount": 4333333
+    },
+    {
+      "name": "Spencer Torkelson",
+      "club": "Tigers",
+      "amount": 4075000
+    },
+    {
+      "name": "Dillon Dingler",
+      "club": "Tigers",
+      "amount": 834900
+    },
+    {
+      "name": "Kevin McGonigle",
+      "club": "Tigers",
+      "amount": 780000
+    },
+    {
+      "name": "Jose Altuve",
+      "club": "Astros",
+      "amount": 33000000
+    },
+    {
+      "name": "Carlos Correa",
+      "club": "Astros",
+      "amount": 32833333
+    },
+    {
+      "name": "Yordan Alvarez",
+      "club": "Astros",
+      "amount": 26833333
+    },
+    {
+      "name": "Cristian Javier",
+      "club": "Astros",
+      "amount": 21400000
+    },
+    {
+      "name": "Christian Walker",
+      "club": "Astros",
+      "amount": 20000000
+    },
+    {
+      "name": "Josh Hader",
+      "club": "Astros",
+      "amount": 19000000
+    },
+    {
+      "name": "Jeremy Peña",
+      "club": "Astros",
+      "amount": 9475000
+    },
+    {
+      "name": "Hunter Brown",
+      "club": "Astros",
+      "amount": 5710000
+    },
+    {
+      "name": "Yainer Diaz",
+      "club": "Astros",
+      "amount": 4500000
+    },
+    {
+      "name": "Cam Smith",
+      "club": "Astros",
+      "amount": 809900
+    },
+    {
+      "name": "Seth Lugo",
+      "club": "Royals",
+      "amount": 21500000
+    },
+    {
+      "name": "Michael Wacha",
+      "club": "Royals",
+      "amount": 18000000
+    },
+    {
+      "name": "Bobby Witt Jr.",
+      "club": "Royals",
+      "amount": 14111111
+    },
+    {
+      "name": "Salvador Perez",
+      "club": "Royals",
+      "amount": 10382316
+    },
+    {
+      "name": "Cole Ragans",
+      "club": "Royals",
+      "amount": 4583333
+    },
+    {
+      "name": "Vinnie Pasquantino",
+      "club": "Royals",
+      "amount": 4200000
+    },
+    {
+      "name": "Maikel Garcia",
+      "club": "Royals",
+      "amount": 4200000
+    },
+    {
+      "name": "Jac Caglianone",
+      "club": "Royals",
+      "amount": 784000
+    },
+    {
+      "name": "Mike Trout",
+      "club": "Angels",
+      "amount": 37116667
+    },
+    {
+      "name": "Anthony Rendon",
+      "club": "Angels",
+      "amount": 35265106
+    },
+    {
+      "name": "Yusei Kikuchi",
+      "club": "Angels",
+      "amount": 21000000
+    },
+    {
+      "name": "Jorge Soler",
+      "club": "Angels",
+      "amount": 16000000
+    },
+    {
+      "name": "Jo Adell",
+      "club": "Angels",
+      "amount": 5200000
+    },
+    {
+      "name": "Zach Neto",
+      "club": "Angels",
+      "amount": 4150000
+    },
+    {
+      "name": "José Soriano",
+      "club": "Angels",
+      "amount": 2900000
+    },
+    {
+      "name": "Logan O’Hoppe",
+      "club": "Angels",
+      "amount": 2625000
+    },
+    {
+      "name": "Nolan Schanuel",
+      "club": "Angels",
+      "amount": 810000
+    },
+    {
+      "name": "Pablo López",
+      "club": "Twins",
+      "amount": 21750000
+    },
+    {
+      "name": "Byron Buxton",
+      "club": "Twins",
+      "amount": 15142857
+    },
+    {
+      "name": "Ryan Jeffers",
+      "club": "Twins",
+      "amount": 6700000
+    },
+    {
+      "name": "Joe Ryan",
+      "club": "Twins",
+      "amount": 6100000
+    },
+    {
+      "name": "Josh Bell",
+      "club": "Twins",
+      "amount": 5750000
+    },
+    {
+      "name": "Royce Lewis",
+      "club": "Twins",
+      "amount": 2850000
+    },
+    {
+      "name": "Taj Bradley",
+      "club": "Twins",
+      "amount": 802050
+    },
+    {
+      "name": "Brooks Lee",
+      "club": "Twins",
+      "amount": 793050
+    },
+    {
+      "name": "Aaron Judge",
+      "club": "Yankees",
+      "amount": 40000000
+    },
+    {
+      "name": "Gerrit Cole",
+      "club": "Yankees",
+      "amount": 36000000
+    },
+    {
+      "name": "Giancarlo Stanton",
+      "club": "Yankees",
+      "amount": 29000000
+    },
+    {
+      "name": "Carlos Rodón",
+      "club": "Yankees",
+      "amount": 27833333
+    },
+    {
+      "name": "Trent Grisham",
+      "club": "Yankees",
+      "amount": 22025000
+    },
+    {
+      "name": "Max Fried",
+      "club": "Yankees",
+      "amount": 14500000
+    },
+    {
+      "name": "Jazz Chisholm Jr.",
+      "club": "Yankees",
+      "amount": 10200000
+    },
+    {
+      "name": "David Bednar",
+      "club": "Yankees",
+      "amount": 9000000
+    },
+    {
+      "name": "Camilo Doval",
+      "club": "Yankees",
+      "amount": 6100000
+    },
+    {
+      "name": "Anthony Volpe",
+      "club": "Yankees",
+      "amount": 3475000
+    },
+    {
+      "name": "Austin Wells",
+      "club": "Yankees",
+      "amount": 866200
+    },
+    {
+      "name": "Ben Rice",
+      "club": "Yankees",
+      "amount": 845800
+    },
+    {
+      "name": "Cam Schlittler",
+      "club": "Yankees",
+      "amount": 801425
+    },
+    {
+      "name": "Luis Castillo",
+      "club": "Mariners",
+      "amount": 24150000
+    },
+    {
+      "name": "Julio Rodríguez",
+      "club": "Mariners",
+      "amount": 20185714
+    },
+    {
+      "name": "Randy Arozarena",
+      "club": "Mariners",
+      "amount": 15650000
+    },
+    {
+      "name": "Cal Raleigh",
+      "club": "Mariners",
+      "amount": 12666667
+    },
+    {
+      "name": "J.P. Crawford",
+      "club": "Mariners",
+      "amount": 12000000
+    },
+    {
+      "name": "Josh Naylor",
+      "club": "Mariners",
+      "amount": 11300000
+    },
+    {
+      "name": "Logan Gilbert",
+      "club": "Mariners",
+      "amount": 10927000
+    },
+    {
+      "name": "George Kirby",
+      "club": "Mariners",
+      "amount": 6550000
+    },
+    {
+      "name": "Bryan Woo",
+      "club": "Mariners",
+      "amount": 831600
+    },
+    {
+      "name": "Cole Young",
+      "club": "Mariners",
+      "amount": 786100
+    },
+    {
+      "name": "Yandy Díaz",
+      "club": "Rays",
+      "amount": 12000000
+    },
+    {
+      "name": "Nick Martinez",
+      "club": "Rays",
+      "amount": 9000000
+    },
+    {
+      "name": "Shane McClanahan",
+      "club": "Rays",
+      "amount": 3600000
+    },
+    {
+      "name": "Ryan Pepiot",
+      "club": "Rays",
+      "amount": 3025000
+    },
+    {
+      "name": "Jonathan Aranda",
+      "club": "Rays",
+      "amount": 796400
+    },
+    {
+      "name": "Junior Caminero",
+      "club": "Rays",
+      "amount": 794800
+    },
+    {
+      "name": "Chandler Simpson",
+      "club": "Rays",
+      "amount": 785100
+    },
+    {
+      "name": "Jacob deGrom",
+      "club": "Rangers",
+      "amount": 38000000
+    },
+    {
+      "name": "Corey Seager",
+      "club": "Rangers",
+      "amount": 31500000
+    },
+    {
+      "name": "Nathan Eovaldi",
+      "club": "Rangers",
+      "amount": 28536643
+    },
+    {
+      "name": "Brandon Nimmo",
+      "club": "Rangers",
+      "amount": 20500000
+    },
+    {
+      "name": "Joc Pederson",
+      "club": "Rangers",
+      "amount": 18500000
+    },
+    {
+      "name": "MacKenzie Gore",
+      "club": "Rangers",
+      "amount": 5600000
+    },
+    {
+      "name": "Josh Jung",
+      "club": "Rangers",
+      "amount": 2900000
+    },
+    {
+      "name": "Wyatt Langford",
+      "club": "Rangers",
+      "amount": 805000
+    },
+    {
+      "name": "Vladimir Guerrero Jr.",
+      "club": "Blue Jays",
+      "amount": 40214286
+    },
+    {
+      "name": "George Springer",
+      "club": "Blue Jays",
+      "amount": 24166667
+    },
+    {
+      "name": "Kevin Gausman",
+      "club": "Blue Jays",
+      "amount": 23000000
+    },
+    {
+      "name": "Dylan Cease",
+      "club": "Blue Jays",
+      "amount": 20759455
+    },
+    {
+      "name": "José Berríos",
+      "club": "Blue Jays",
+      "amount": 19000000
+    },
+    {
+      "name": "Shane Bieber",
+      "club": "Blue Jays",
+      "amount": 16000000
+    },
+    {
+      "name": "Andrés Giménez",
+      "club": "Blue Jays",
+      "amount": 15571429
+    },
+    {
+      "name": "Daulton Varsho",
+      "club": "Blue Jays",
+      "amount": 10750000
+    },
+    {
+      "name": "Alejandro Kirk",
+      "club": "Blue Jays",
+      "amount": 8700000
+    },
+    {
+      "name": "Kazuma Okamoto",
+      "club": "Blue Jays",
+      "amount": 8250000
+    },
+    {
+      "name": "Corbin Burnes",
+      "club": "Diamondbacks",
+      "amount": 30790069
+    },
+    {
+      "name": "Nolan Arenado",
+      "club": "Diamondbacks",
+      "amount": 24397716
+    },
+    {
+      "name": "Eduardo Rodriguez",
+      "club": "Diamondbacks",
+      "amount": 21000000
+    },
+    {
+      "name": "Merrill Kelly",
+      "club": "Diamondbacks",
+      "amount": 18000000
+    },
+    {
+      "name": "Zac Gallen",
+      "club": "Diamondbacks",
+      "amount": 16197436
+    },
+    {
+      "name": "Ketel Marte",
+      "club": "Diamondbacks",
+      "amount": 13133568
+    },
+    {
+      "name": "Corbin Carroll",
+      "club": "Diamondbacks",
+      "amount": 10625000
+    },
+    {
+      "name": "Geraldo Perdomo",
+      "club": "Diamondbacks",
+      "amount": 6250000
+    },
+    {
+      "name": "Matt Olson",
+      "club": "Braves",
+      "amount": 22000000
+    },
+    {
+      "name": "Austin Riley",
+      "club": "Braves",
+      "amount": 22000000
+    },
+    {
+      "name": "Ha-Seong Kim",
+      "club": "Braves",
+      "amount": 20000000
+    },
+    {
+      "name": "Spencer Strider",
+      "club": "Braves",
+      "amount": 20000000
+    },
+    {
+      "name": "Chris Sale",
+      "club": "Braves",
+      "amount": 18000000
+    },
+    {
+      "name": "Ronald Acuña Jr.",
+      "club": "Braves",
+      "amount": 17000000
+    },
+    {
+      "name": "Sean Murphy",
+      "club": "Braves",
+      "amount": 15000000
+    },
+    {
+      "name": "Michael Harris II",
+      "club": "Braves",
+      "amount": 8000000
+    },
+    {
+      "name": "Ozzie Albies",
+      "club": "Braves",
+      "amount": 7000000
+    },
+    {
+      "name": "Dansby Swanson",
+      "club": "Cubs",
+      "amount": 28000000
+    },
+    {
+      "name": "Alex Bregman",
+      "club": "Cubs",
+      "amount": 26246000
+    },
+    {
+      "name": "Shota Imanaga",
+      "club": "Cubs",
+      "amount": 22025000
+    },
+    {
+      "name": "Ian Happ",
+      "club": "Cubs",
+      "amount": 19000000
+    },
+    {
+      "name": "Seiya Suzuki",
+      "club": "Cubs",
+      "amount": 19000000
+    },
+    {
+      "name": "Jameson Taillon",
+      "club": "Cubs",
+      "amount": 18000000
+    },
+    {
+      "name": "Matt Boyd",
+      "club": "Cubs",
+      "amount": 17000000
+    },
+    {
+      "name": "Nico Hoerner",
+      "club": "Cubs",
+      "amount": 12000000
+    },
+    {
+      "name": "Justin Steele",
+      "club": "Cubs",
+      "amount": 6775000
+    },
+    {
+      "name": "Eugenio Suárez",
+      "club": "Reds",
+      "amount": 15000000
+    },
+    {
+      "name": "Brady Singer",
+      "club": "Reds",
+      "amount": 12750000
+    },
+    {
+      "name": "Emilio Pagán",
+      "club": "Reds",
+      "amount": 10000000
+    },
+    {
+      "name": "Hunter Greene",
+      "club": "Reds",
+      "amount": 8333333
+    },
+    {
+      "name": "Ke’Bryan Hayes",
+      "club": "Reds",
+      "amount": 7000000
+    },
+    {
+      "name": "Tyler Stephenson",
+      "club": "Reds",
+      "amount": 6800000
+    },
+    {
+      "name": "Kris Bryant",
+      "club": "Rockies",
+      "amount": 27000000
+    },
+    {
+      "name": "Kyle Freeland",
+      "club": "Rockies",
+      "amount": 16000000
+    },
+    {
+      "name": "Antonio Senzatela",
+      "club": "Rockies",
+      "amount": 12000000
+    },
+    {
+      "name": "Michael Lorenzen",
+      "club": "Rockies",
+      "amount": 7750000
+    },
+    {
+      "name": "Jose Quintana",
+      "club": "Rockies",
+      "amount": 6000000
+    },
+    {
+      "name": "Kyle Tucker",
+      "club": "Dodgers",
+      "amount": 33000000
+    },
+    {
+      "name": "Tyler Glasnow",
+      "club": "Dodgers",
+      "amount": 32500000
+    },
+    {
+      "name": "Shohei Ohtani",
+      "club": "Dodgers",
+      "amount": 28206684
+    },
+    {
+      "name": "Blake Snell",
+      "club": "Dodgers",
+      "amount": 27152056
+    },
+    {
+      "name": "Mookie Betts",
+      "club": "Dodgers",
+      "amount": 25152472
+    },
+    {
+      "name": "Freddie Freeman",
+      "club": "Dodgers",
+      "amount": 22822880
+    },
+    {
+      "name": "Yoshinobu Yamamoto",
+      "club": "Dodgers",
+      "amount": 16166667
+    },
+    {
+      "name": "Teoscar Hernández",
+      "club": "Dodgers",
+      "amount": 15489620
+    },
+    {
+      "name": "Edwin Díaz",
+      "club": "Dodgers",
+      "amount": 14010144
+    },
+    {
+      "name": "Will Smith",
+      "club": "Dodgers",
+      "amount": 12576124
+    },
+    {
+      "name": "Tanner Scott",
+      "club": "Dodgers",
+      "amount": 12266110
+    },
+    {
+      "name": "Tommy Edman",
+      "club": "Dodgers",
+      "amount": 12090792
+    },
+    {
+      "name": "Evan Phillips",
+      "club": "Dodgers",
+      "amount": 6500000
+    },
+    {
+      "name": "Sandy Alcantara",
+      "club": "Marlins",
+      "amount": 17300000
+    },
+    {
+      "name": "Pete Fairbanks",
+      "club": "Marlins",
+      "amount": 13000000
+    },
+    {
+      "name": "Christian Yelich",
+      "club": "Brewers",
+      "amount": 24032249
+    },
+    {
+      "name": "Brandon Woodruff",
+      "club": "Brewers",
+      "amount": 22025000
+    },
+    {
+      "name": "William Contreras",
+      "club": "Brewers",
+      "amount": 9400000
+    },
+    {
+      "name": "Andrew Vaughn",
+      "club": "Brewers",
+      "amount": 7650000
+    },
+    {
+      "name": "Jackson Chourio",
+      "club": "Brewers",
+      "amount": 7250000
+    },
+    {
+      "name": "Aaron Ashby",
+      "club": "Brewers",
+      "amount": 5700000
+    },
+    {
+      "name": "Bo Bichette",
+      "club": "Mets",
+      "amount": 42000000
+    },
+    {
+      "name": "Francisco Lindor",
+      "club": "Mets",
+      "amount": 32477639
+    },
+    {
+      "name": "Marcus Semien",
+      "club": "Mets",
+      "amount": 26000000
+    },
+    {
+      "name": "Luis Robert Jr.",
+      "club": "Mets",
+      "amount": 20000000
+    },
+    {
+      "name": "Sean Manaea",
+      "club": "Mets",
+      "amount": 19680090
+    },
+    {
+      "name": "Jorge Polanco",
+      "club": "Mets",
+      "amount": 17000000
+    },
+    {
+      "name": "Devin Williams",
+      "club": "Mets",
+      "amount": 14117091
+    },
+    {
+      "name": "Kodai Senga",
+      "club": "Mets",
+      "amount": 14000000
+    },
+    {
+      "name": "Clay Holmes",
+      "club": "Mets",
+      "amount": 13000000
+    },
+    {
+      "name": "Freddy Peralta",
+      "club": "Mets",
+      "amount": 8000000
+    },
+    {
+      "name": "Zack Wheeler",
+      "club": "Phillies",
+      "amount": 42000000
+    },
+    {
+      "name": "Bryce Harper",
+      "club": "Phillies",
+      "amount": 27538462
+    },
+    {
+      "name": "Trea Turner",
+      "club": "Phillies",
+      "amount": 27272727
+    },
+    {
+      "name": "Aaron Nola",
+      "club": "Phillies",
+      "amount": 24571428
+    },
+    {
+      "name": "Kyle Schwarber",
+      "club": "Phillies",
+      "amount": 18000000
+    },
+    {
+      "name": "Taijuan Walker",
+      "club": "Phillies",
+      "amount": 18000000
+    },
+    {
+      "name": "J.T. Realmuto",
+      "club": "Phillies",
+      "amount": 15000000
+    },
+    {
+      "name": "Jesús Luzardo",
+      "club": "Phillies",
+      "amount": 11000000
+    },
+    {
+      "name": "Alec Bohm",
+      "club": "Phillies",
+      "amount": 10200000
+    },
+    {
+      "name": "Adolis García",
+      "club": "Phillies",
+      "amount": 10000000
+    },
+    {
+      "name": "Jhoan Duran",
+      "club": "Phillies",
+      "amount": 7500000
+    },
+    {
+      "name": "Bryson Stott",
+      "club": "Phillies",
+      "amount": 5900000
+    },
+    {
+      "name": "Mitch Keller",
+      "club": "Pirates",
+      "amount": 16911500
+    },
+    {
+      "name": "Bryan Reynolds",
+      "club": "Pirates",
+      "amount": 14250000
+    },
+    {
+      "name": "Ryan O’Hearn",
+      "club": "Pirates",
+      "amount": 14000000
+    },
+    {
+      "name": "Brandon Lowe",
+      "club": "Pirates",
+      "amount": 11500000
+    },
+    {
+      "name": "Marcell Ozuna",
+      "club": "Pirates",
+      "amount": 10500000
+    },
+    {
+      "name": "Gregory Soto",
+      "club": "Pirates",
+      "amount": 7750000
+    },
+    {
+      "name": "Xander Bogaerts",
+      "club": "Padres",
+      "amount": 25454545
+    },
+    {
+      "name": "Manny Machado",
+      "club": "Padres",
+      "amount": 25090909
+    },
+    {
+      "name": "Fernando Tatis Jr.",
+      "club": "Padres",
+      "amount": 20714286
+    },
+    {
+      "name": "Nick Pivetta",
+      "club": "Padres",
+      "amount": 20500000
+    },
+    {
+      "name": "Joe Musgrove",
+      "club": "Padres",
+      "amount": 20000000
+    },
+    {
+      "name": "Michael King",
+      "club": "Padres",
+      "amount": 17000000
+    },
+    {
+      "name": "Jake Cronenworth",
+      "club": "Padres",
+      "amount": 12285714
+    },
+    {
+      "name": "Jason Adam",
+      "club": "Padres",
+      "amount": 6675000
+    },
+    {
+      "name": "Ramón Laureano",
+      "club": "Padres",
+      "amount": 6500000
+    },
+    {
+      "name": "Rafael Devers",
+      "club": "Giants",
+      "amount": 25812708
+    },
+    {
+      "name": "Matt Chapman",
+      "club": "Giants",
+      "amount": 25166667
+    },
+    {
+      "name": "Robbie Ray",
+      "club": "Giants",
+      "amount": 25000000
+    },
+    {
+      "name": "Jung Hoo Lee",
+      "club": "Giants",
+      "amount": 23250000
+    },
+    {
+      "name": "Logan Webb",
+      "club": "Giants",
+      "amount": 23000000
+    },
+    {
+      "name": "Willy Adames",
+      "club": "Giants",
+      "amount": 13142857
+    },
+    {
+      "name": "Luis Arraez",
+      "club": "Giants",
+      "amount": 12000000
+    },
+    {
+      "name": "Tyler Mahle",
+      "club": "Giants",
+      "amount": 10000000
+    },
+    {
+      "name": "Harrison Bader",
+      "club": "Giants",
+      "amount": 7500000
+    },
+    {
+      "name": "Adrian Houser",
+      "club": "Giants",
+      "amount": 7000000
+    },
+    {
+      "name": "Dustin May",
+      "club": "Cardinals",
+      "amount": 12000000
+    },
+    {
+      "name": "Trevor Williams",
+      "club": "Nationals",
+      "amount": 7000000
+    },
+    {
+      "name": "Luis García Jr.",
+      "club": "Nationals",
+      "amount": 6875000
+    }
+  ]
+}
