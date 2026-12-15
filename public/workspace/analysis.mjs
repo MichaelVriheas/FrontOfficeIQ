@@ -1,19 +1,20 @@
 export const BAT_METRICS = [
   ['pa', 'PA', 'count'], ['ab', 'AB', 'count'], ['h', 'H', 'count'], ['hr', 'HR', 'count'],
-  ['rbi', 'RBI', 'count'], ['sb', 'SB', 'count'], ['avg', 'AVG', 'slash'], ['obp', 'OBP', 'slash'],
+  ['g', 'G', 'count'], ['r', 'R', 'count'], ['2b', '2B', 'count'], ['3b', '3B', 'count'],
+  ['bb', 'BB', 'count'], ['so', 'SO', 'count'], ['rbi', 'RBI', 'count'], ['sb', 'SB', 'count'], ['avg', 'AVG', 'slash'], ['obp', 'OBP', 'slash'],
   ['slg', 'SLG', 'slash'], ['ops', 'OPS', 'slash'], ['iso', 'ISO', 'slash'], ['babip', 'BABIP', 'slash'],
   ['bb_rate', 'BB%', 'pct'], ['k_rate', 'K%', 'pct'],
 ];
 export const PITCH_METRICS = [
   ['ipouts', 'IP', 'innings'], ['g', 'G', 'count'], ['gs', 'GS', 'count'], ['w', 'W', 'count'],
   ['l', 'L', 'count'], ['sv', 'SV', 'count'], ['so', 'SO', 'count'], ['bb', 'BB', 'count'],
-  ['era', 'ERA', 'rate'], ['whip', 'WHIP', 'rate'], ['kbb_rate', 'K−BB%', 'pct'],
+  ['era', 'ERA', 'rate'], ['fip', 'FIP', 'rate'], ['whip', 'WHIP', 'rate'], ['kbb_rate', 'K−BB%', 'pct'],
 ];
 export const MODEL_METRICS = {
   bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR' },
-  pitch: { era: 'ERA', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO' },
+  pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO' },
 };
-const LOWER_IS_BETTER = new Set(['era', 'whip', 'k_rate']);
+const LOWER_IS_BETTER = new Set(['era', 'fip', 'whip', 'k_rate']);
 export const LINEUP_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
 export const TAX_THRESHOLDS = { 2022: 230e6, 2023: 233e6, 2024: 237e6, 2025: 241e6, 2026: 244e6 };
 
@@ -26,12 +27,12 @@ export function taxEstimate(year, taxPayroll, repeat) {
   const surcharge = Math.min(Math.max(over - 20e6, 0), 20e6) * 0.12 +
     Math.min(Math.max(over - 40e6, 0), 20e6) * (repeat === 1 ? 0.425 : 0.45) +
     Math.max(over - 60e6, 0) * 0.60;
-  return { threshold, over, baseRate, base, surcharge, tax: Math.round(base + surcharge) };
+  return { threshold, over, baseRate, base, surcharge, tax: Math.round(base + surcharge), draftPenalty: over > 40e6 };
 }
 
 export function contractEstimate(seasons, dollarsPerWar, discount) {
   if (!seasons.length || !Number.isFinite(dollarsPerWar) || dollarsPerWar < 0 ||
-      !Number.isFinite(discount) || discount <= -1 ||
+      !Number.isFinite(discount) || discount < 0 || discount > 1 ||
       seasons.some(row => !Number.isFinite(row.war) || !Number.isFinite(row.salary) || row.salary < 0)) return null;
   const rows = seasons.map(({ salary, war }, i) => {
     const market = war * dollarsPerWar;
@@ -100,7 +101,7 @@ export function analyzeLineup(team, players, lineup, pitcher) {
 }
 
 export function transactionStatus(draft) {
-  if (draft.kind === 'trade' && draft.from === draft.to) {
+  if (draft.kind === 'trade' && draft.from && draft.from === draft.to) {
     return { status: 'Invalid', reason: 'Choose two different clubs for a trade.' };
   }
   const required = {
@@ -112,4 +113,37 @@ export function transactionStatus(draft) {
     arbitration: 'Confirmed service time, arbitration eligibility and filing information',
   }[draft.kind] ?? 'Applicable contractual, eligibility and roster records';
   return { status: 'Unable to validate', reason: required + ' require verification before this proposal can be applied.' };
+}
+
+export function summarizePeriod(career, role, from, to) {
+  const seasons = career.seasons.filter(s => s.year >= from && s.year <= to && s[role] &&
+    (role !== 'bat' || s.bat.ab > 0 || s.bat.pa > 0 || s.bat.bb > 0));
+  const samples = seasons.map(s => s[role]);
+  const sum = key => samples.length && samples.every(sample => Number.isFinite(sample[key]))
+    ? samples.reduce((total, sample) => total + sample[key], 0) : null;
+  const ratio = (numerator, denominator) => numerator !== null && denominator > 0 ? numerator / denominator : null;
+  const value = (...keys) => keys.every(key => sum(key) !== null);
+  const metrics = role === 'bat' ? BAT_METRICS : PITCH_METRICS;
+  const stats = Object.fromEntries(metrics.filter(([, , type]) => type === 'count' || type === 'innings').map(([key]) => [key, sum(key)]));
+  if (role === 'bat') {
+    const bases = value('h', '2b', '3b', 'hr') ? sum('h') + sum('2b') + 2 * sum('3b') + 3 * sum('hr') : null;
+    stats.avg = ratio(sum('h'), sum('ab'));
+    stats.slg = ratio(bases, sum('ab'));
+    stats.obp = value('h', 'ab', 'bb', 'hbp', 'sf')
+      ? ratio(sum('h') + sum('bb') + sum('hbp'), sum('ab') + sum('bb') + sum('hbp') + sum('sf')) : null;
+    stats.ops = stats.obp !== null && stats.slg !== null ? stats.obp + stats.slg : null;
+    stats.iso = bases !== null ? ratio(bases - sum('h'), sum('ab')) : null;
+    stats.babip = value('h', 'hr', 'ab', 'so', 'sf')
+      ? ratio(sum('h') - sum('hr'), sum('ab') - sum('so') - sum('hr') + sum('sf')) : null;
+    stats.bb_rate = ratio(sum('bb'), sum('pa'));
+    stats.k_rate = ratio(sum('so'), sum('pa'));
+  } else {
+    stats.era = value('er') ? ratio(27 * sum('er'), sum('ipouts')) : null;
+    stats.whip = value('bb', 'h') ? ratio(3 * (sum('bb') + sum('h')), sum('ipouts')) : null;
+    stats.kbb_rate = value('so', 'bb') ? ratio(sum('so') - sum('bb'), sum('bfp')) : null;
+    const eligible = samples.filter(sample => sample.ipouts !== 0);
+    stats.fip = eligible.every(sample => Number.isFinite(sample.fip) && Number.isFinite(sample.ipouts))
+      ? ratio(eligible.reduce((total, sample) => total + sample.fip * sample.ipouts, 0), sum('ipouts')) : null;
+  }
+  return { stats, years: seasons.map(s => s.year), clubs: [...new Set(seasons.flatMap(s => Object.keys(s.clubs)))] };
 }

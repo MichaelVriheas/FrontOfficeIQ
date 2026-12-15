@@ -11,8 +11,8 @@ export function newScenario(year, team) {
     lineup: Array.from({ length: 9 }, EMPTY_ROW),
     pitcher: '',
     drafts: [],
-    finance: { budget: null, base: null, taxPayroll: null, taxYear: Math.max(2022, Math.min(2026, year)),
-      repeat: 1, dollarsPerWar: 0, discount: 0, contract: [{ salary: 0, war: 0 }] },
+    finance: { budget: null, base: null, taxPayroll: null, taxYear: Object.hasOwn(TAX_THRESHOLDS, year) ? year : null,
+      repeat: null, dollarsPerWar: null, discount: null, contract: [{ salary: null, war: null }] },
   };
 }
 
@@ -88,57 +88,112 @@ export function draftForm(season, team, initial = {}) {
 const dollar = (name, label, value, max = 2000) => '<label>' + h(label) + '<input type="number" min="0" max="' + max +
   '" step=".000001" name="' + name + '" value="' + (value === null ? '' : value / 1e6) + '"></label>';
 
-export function financeReport(f, team) {
+export function financeReport(f, team, year, players = []) {
   const room = f.budget === null || f.base === null ? null : f.budget - f.base;
-  const tax = taxEstimate(f.taxYear, f.taxPayroll, f.repeat);
+  const supportsTax = Object.hasOwn(TAX_THRESHOLDS, year);
+  const tax = supportsTax ? taxEstimate(f.taxYear, f.taxPayroll, f.repeat) : null;
   const contract = contractEstimate(f.contract, f.dollarsPerWar, f.discount);
-  const schedule = contract?.rows.map((row, i) => [String(i + 1), [usd(f.contract[i].salary), 'numeric'],
-    [stat(f.contract[i].war, 'rate'), 'numeric'], [usd(row.market), 'numeric'],
-    [usd(row.costPerWar), 'numeric'], [usd(row.presentSurplus), 'numeric']]) ?? [];
+  const guarantee = f.contract.length && f.contract.every(row => Number.isFinite(row.salary))
+    ? f.contract.reduce((sum, row) => sum + row.salary, 0) : null;
+  const schedule = f.contract.map((row, i) => [String(i + 1), [usd(row.salary), 'numeric'],
+    [stat(row.war, 'rate'), 'numeric'], [usd(contract?.rows[i].market), 'numeric'],
+    [usd(Number.isFinite(row.salary) && row.war > 0 ? row.salary / row.war : null), 'numeric'],
+    [usd(contract?.rows[i].presentSurplus), 'numeric']]);
+  const rows = players.filter(player => Number.isFinite(player.salary[team.id]))
+    .sort((a, b) => b.salary[team.id] - a.salary[team.id])
+    .map(player => [button('profile', player.name, player.id, 'text'), [usd(player.salary[team.id]), 'numeric']]);
   return metrics([
     ['Reported salary subtotal', team.salary ? usd(team.salary.total) : 'Unavailable'],
     ['Cash budget room', usd(room)], ['Estimated CBT charge', tax ? usd(tax.tax) : missing],
     ['Present contract surplus', contract ? usd(contract.presentSurplus) : missing],
   ]) + '<section class="panel"><h2>Results</h2><p class="muted">' +
-    (team.salary ? 'Lahman lists ' + h(team.salary.count) + ' player salary records for this team and season. The subtotal reflects those records.' :
-      'Historical salary rows are available for 1985–2016. This team-season has no salary subtotal.') + '</p>' +
+    (team.salary ? 'Lahman lists ' + h(team.salary.count) + ' player salary records for this club and year. This is the reported subtotal.' :
+      'The historical salary source covers 1985–2016. This club-season has no reported subtotal.') + '</p>' +
     (tax ? '<p>CBT threshold ' + h(usd(tax.threshold)) + ' · base charge ' + h(usd(tax.base)) +
-      ' · surcharge ' + h(usd(tax.surcharge)) + '.</p>' : '<p class="muted">Enter your own separately calculated CBT payroll to estimate the tax.</p>') +
-    '<p>Modeled guarantee ' + h(usd(contract?.guarantee)) + '.</p>' +
-    table('Contract projection', ['Contract year', 'Cash salary', 'Assumed WAR', 'Market value', 'Cost/WAR', 'Present surplus'], schedule) + '</section>';
+      ' · surcharge ' + h(usd(tax.surcharge)) + '.</p>' :
+      '<p class="muted">' + (supportsTax ? 'Enter adjusted CBT payroll and consecutive payor year to estimate the tax.' :
+        'CBT rules for this scenario year are outside the calculator’s 2022–2026 coverage.') + '</p>') +
+    (tax?.draftPenalty ? '<p class="notice">The draft-pick penalty applies above the second surcharge threshold. The highest available Rule 4 pick moves back ten places. When that pick is in the top six, the next-highest available pick moves back instead.</p>' : '') +
+    '<p>Modeled guaranteed cash ' + h(usd(guarantee)) + ' · Modeled cash AAV ' +
+    h(usd(guarantee === null ? null : guarantee / f.contract.length)) + '.</p>' +
+    (contract ? '' : '<p class="muted">Enter salary and WAR for every year, dollars per WAR, and a discount rate to calculate present surplus.</p>') +
+    table('Contract projection', ['Contract year', 'Cash salary', 'Assumed WAR', 'Market value', 'Cost/WAR', 'Present surplus'], schedule) + '</section>' +
+    (rows.length ? '<section class="panel"><h2>Reported player salaries</h2>' + table('Reported player salaries', ['Player', 'Salary'], rows) + '</section>' : '');
 }
 
-export function financeView(team, s, entry) {
+export function financeView(team, s, entry, players) {
   const f = s.finance;
   const contractRows = f.contract.map((row, i) => [
     String(i + 1), dollar('salary-' + i, 'Year ' + (i + 1) + ' salary ($M)', row.salary),
-    '<label>Year ' + (i + 1) + ' projected WAR<input name="war-' + i + '" type="number" min="-30" max="30" step=".01" value="' + row.war + '"></label>',
+    '<label>Year ' + (i + 1) + ' projected WAR<input name="war-' + i + '" type="number" min="-30" max="30" step=".01" value="' + h(row.war) + '"></label>',
   ]);
   return scenarioHeading('Payroll and contracts', team.name + ' · ' + s.season + ' · user assumptions', s, entry,
     '<button type="button" data-view="scenario">Open lineup and moves</button>') +
     '<form id="finance-form"><div class="grid"><section class="panel"><h2>Payroll assumptions</h2><div class="form-fields">' +
     dollar('base', 'Baseline cash payroll ($M)', f.base) + dollar('budget', 'Ownership budget ($M)', f.budget) +
-    '</div><h2>Competitive Balance Tax</h2><div class="form-fields">' +
-    dollar('taxPayroll', 'CBT payroll incl. adjustments ($M)', f.taxPayroll) +
-    '<label>Tax season<select name="taxYear">' + Object.keys(TAX_THRESHOLDS).map(y => option(y, y, f.taxYear)).join('') +
-    '</select></label><label>Consecutive year over<select name="repeat">' + option(1, 'First', f.repeat) +
-    option(2, 'Second', f.repeat) + option(3, 'Third or later', f.repeat) + '</select></label></div></section>' +
+    '</div><h2>Competitive Balance Tax</h2>' +
+    (Object.hasOwn(TAX_THRESHOLDS, s.season) ? '<div class="form-fields">' +
+      dollar('taxPayroll', 'CBT payroll incl. adjustments ($M)', f.taxPayroll) +
+      '<label>Tax season<select name="taxYear">' + Object.keys(TAX_THRESHOLDS).map(y => option(y, y, f.taxYear ?? s.season)).join('') +
+      '</select></label><label>Consecutive year over<select name="repeat">' + option('', 'Select payor year', f.repeat ?? '') +
+      option(1, 'First', f.repeat) + option(2, 'Second', f.repeat) + option(3, 'Third or later', f.repeat) +
+      '</select></label></div>' : '<p class="muted">This scenario year is outside the 2022–2026 calculator.</p>') + '</section>' +
     '<section class="panel"><h2>Contract assumptions</h2><div class="form-fields">' +
     dollar('dollarsPerWar', 'Market dollars per WAR ($M)', f.dollarsPerWar, 100) +
-    '<label>Discount rate (%)<input name="discount" type="number" min="0" max="100" step=".01" value="' + (f.discount * 100) + '"></label></div>' +
+    '<label>Discount rate (%)<input name="discount" type="number" min="0" max="100" step=".01" value="' + (f.discount === null ? '' : Number((f.discount * 100).toFixed(2))) + '"></label></div>' +
     table('Contract inputs', ['Year', 'Annual cash', 'Projection'], contractRows) +
     '<div class="form-actions">' + button('add-contract-year', 'Add year') + button('remove-contract-year', 'Remove last year') + '</div></section></div>' +
     '<div class="form-actions"><button class="primary" type="submit">Recalculate</button></div></form>' +
-    '<div id="finance-report" aria-live="polite">' + financeReport(f, team) + '</div>';
+    '<div id="finance-report" aria-live="polite">' + financeReport(f, team, s.season, players) + '</div>';
 }
 
 export function readFinance(form, current) {
   if (!form.reportValidity()) return null;
   const inputs = new FormData(form);
-  const dollars = name => inputs.get(name) === '' ? null : Math.round(Number(inputs.get(name)) * 1e6);
-  return {
-    base: dollars('base'), budget: dollars('budget'), taxPayroll: dollars('taxPayroll'), taxYear: Number(inputs.get('taxYear')),
-    repeat: Number(inputs.get('repeat')), dollarsPerWar: dollars('dollarsPerWar') ?? 0, discount: Number(inputs.get('discount')) / 100,
-    contract: current.contract.map((_, i) => ({ salary: dollars('salary-' + i) ?? 0, war: Number(inputs.get('war-' + i)) })),
+  const number = name => {
+    const value = inputs.get(name);
+    return value === null || value === '' ? null : Number(value);
   };
+  const scale = (name, multiplier) => {
+    const value = number(name);
+    return value === null ? null : value * multiplier;
+  };
+  const dollars = name => {
+    const value = scale(name, 1e6);
+    return value === null ? null : Math.round(value);
+  };
+  return {
+    base: dollars('base'), budget: dollars('budget'),
+    taxPayroll: inputs.has('taxPayroll') ? dollars('taxPayroll') : current.taxPayroll,
+    taxYear: inputs.has('taxYear') ? number('taxYear') : current.taxYear,
+    repeat: inputs.has('repeat') ? number('repeat') : current.repeat,
+    dollarsPerWar: dollars('dollarsPerWar'), discount: scale('discount', .01),
+    contract: current.contract.map((_, i) => ({ salary: dollars('salary-' + i), war: number('war-' + i) })),
+  };
+}
+
+export function compareScenarios(entries, teamName) {
+  const rows = [
+    ['Club', s => teamName(s.team, s.season)],
+    ['Season', s => s.season],
+    ['Lineup slots assigned', s => s.lineup.filter(row => row.id && row.position).length],
+    ['Starter selected', s => s.pitcher ? 'Yes' : 'No'],
+    ['Unapplied transaction drafts', s => s.drafts.length],
+    ['Cash payroll input', s => usd(s.finance.base)],
+    ['Budget input', s => usd(s.finance.budget)],
+    ['Cash budget room', s => usd(s.finance.budget === null || s.finance.base === null ? null : s.finance.budget - s.finance.base)],
+    ['Adjusted CBT payroll input', s => usd(s.finance.taxPayroll)],
+    ['Tax year', s => Object.hasOwn(TAX_THRESHOLDS, s.season) ? s.finance.taxYear ?? missing : missing],
+    ['Estimated CBT charge', s => {
+      const f = s.finance;
+      return usd(Object.hasOwn(TAX_THRESHOLDS, s.season) ? taxEstimate(f.taxYear, f.taxPayroll, f.repeat)?.tax : null);
+    }],
+    ['Modeled contract surplus', s => {
+      const f = s.finance;
+      return usd(contractEstimate(f.contract, f.dollarsPerWar, f.discount)?.presentSurplus);
+    }],
+  ];
+  return '<p class="muted">Each column uses that scenario’s own year and assumptions.</p>' +
+    table('Scenario comparison', ['Metric', ...entries.map(e => e.payload.name)],
+      rows.map(([label, read]) => [label, ...entries.map(e => h(read(e.payload)))]));
 }

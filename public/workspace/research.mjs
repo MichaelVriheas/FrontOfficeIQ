@@ -24,9 +24,23 @@ function positionOptions(selected) {
   return option('', 'All positions', selected) + [...LINEUP_POSITIONS, 'P'].map(pos => option(pos, pos, selected)).join('');
 }
 
+function clubSample(player, role, club) {
+  if (!club) return player[role];
+  if (!Object.hasOwn(player.clubs, club)) return null;
+  return player.splits ? player.splits[club]?.[role] : player[role];
+}
+
+export function sourceCredit(season) {
+  const source = season.source;
+  return source?.notice
+    ? [source.notice, source.url, 'Source release ' + source.release, 'Games through ' + source.through]
+    : ['Source: SABR Lahman Database 2025, copyright 1996–2025 SABR via Sean Lahman. Adapted by FrontOfficeIQ. CC BY-SA 3.0.',
+      'https://sabr.org/lahman-database/', 'https://creativecommons.org/licenses/by-sa/3.0/'];
+}
+
 export function databaseView(season, filters) {
   const fields = getMetrics(filters.role);
-  return heading('Player database', season.year + ' regular season · Club filters show where players appeared. Statistics aggregate all supported stints.',
+  return heading('Player database', season.year + ' regular season · Select a club for its stint totals. All clubs shows combined season totals.',
     button('export-players', 'Export filtered CSV')) +
     '<section class="panel"><form id="player-filters" class="toolbar"><label class="search-field">Find a player<input type="search" name="query" value="' + h(filters.query) + '"></label>' +
     '<label>Club<select name="team">' + option('', 'All clubs', filters.team) + [...season.teams].sort((a, b) => a.name.localeCompare(b.name))
@@ -46,11 +60,11 @@ export function selectPlayers(season, filters) {
   const minimum = filters.minimum * (filters.role === 'bat' ? 1 : 3);
   const q = fold(filters.query);
   const rows = season.players.filter(p => {
-    const sample = p[filters.role];
+    const sample = clubSample(p, filters.role, filters.team);
     const age = p.birthYear === null ? null : season.year - p.birthYear;
     return sample && (filters.role !== 'bat' || sample.ab > 0 || sample.pa > 0) &&
       (!q || fold(p.name).includes(q) || p.id.includes(q)) && (!filters.team || Object.hasOwn(p.clubs, filters.team)) &&
-      (!filters.position || p.positions.includes(filters.position)) && (!minimum || sample[playingTimeKey] >= minimum) &&
+      (!filters.position || (filters.team ? p.clubs[filters.team] : p.positions).includes(filters.position)) && (!minimum || sample[playingTimeKey] >= minimum) &&
       (filters.minAge === null || (age !== null && age >= filters.minAge)) &&
       (filters.maxAge === null || (age !== null && age <= filters.maxAge));
   });
@@ -58,8 +72,8 @@ export function selectPlayers(season, filters) {
   const key = filters.sort;
   rows.sort((a, b) => {
     if (key === 'name') return dir * a.name.localeCompare(b.name);
-    const x = a[filters.role][key];
-    const y = b[filters.role][key];
+    const x = clubSample(a, filters.role, filters.team)[key];
+    const y = clubSample(b, filters.role, filters.team)[key];
     if (Number.isFinite(x) && Number.isFinite(y)) return dir * (x - y) || a.name.localeCompare(b.name);
     return Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : a.name.localeCompare(b.name);
   });
@@ -80,9 +94,9 @@ export function databaseResults(season, filters, compare, watchlist) {
   const visible = getMetrics(filters.role).filter(([key]) => filters.columns[filters.role].includes(key));
   const headers = [sortColumn('name', 'Player', filters), 'Clubs', 'Pos.', 'Age', ...visible.map(([key, label]) => sortColumn(key, label, filters)), 'Actions'];
   const cells = rows.slice(start, start + PAGE).map(p => [
-    playerButton(p), h(Object.keys(p.clubs).join(' / ')), h(p.positions.slice(0, 3).join(' / ') || missing),
+    playerButton(p), h(filters.team || Object.keys(p.clubs).join(' / ')), h((filters.team ? p.clubs[filters.team] : p.positions).slice(0, 3).join(' / ') || missing),
     [n(p.birthYear === null ? null : season.year - p.birthYear), 'numeric'],
-    ...visible.map(([key, , type]) => [stat(p[filters.role][key], type), 'numeric']),
+    ...visible.map(([key, , type]) => [stat(clubSample(p, filters.role, filters.team)[key], type), 'numeric']),
     [button('toggle-compare', compare.includes(p.id) ? 'Selected' : 'Compare', p.id) +
       button('watch-player', watchlist.includes(p.id) ? 'Unwatch' : 'Watch', p.id), 'actions'],
   ]);
@@ -94,14 +108,13 @@ export function databaseResults(season, filters, compare, watchlist) {
 
 export function exportPlayers(season, filters) {
   const visible = getMetrics(filters.role).filter(([key]) => filters.columns[filters.role].includes(key));
-  const headers = ['SABR Lahman player ID', 'Player', 'Teams', 'Season', 'Position', 'Age (year minus birth year)',
+  const headers = ['FrontOfficeIQ player ID', 'Player', 'Teams', 'Season', 'Position', 'Age (year minus birth year)',
     ...visible.map(([key, label]) => key === 'ipouts' ? 'IP (innings.outs)' : label)];
-  const rows = selectPlayers(season, filters).map(p => [p.id, p.name, Object.keys(p.clubs).join('/'), season.year,
-    p.positions.join('/'), p.birthYear === null ? '' : season.year - p.birthYear,
-    ...visible.map(([key, , type]) => type === 'innings' && Number.isFinite(p[filters.role][key]) ?
-      stat(p[filters.role][key], type) : p[filters.role][key])]);
-  const credit = ['Source: SABR Lahman Database 2025, copyright 1996–2025 SABR via Sean Lahman. Adapted by FrontOfficeIQ. CC BY-SA 3.0.',
-    'https://sabr.org/lahman-database/', 'https://creativecommons.org/licenses/by-sa/3.0/'];
+  const rows = selectPlayers(season, filters).map(p => [p.id, p.name, (filters.team || Object.keys(p.clubs).join('/')), season.year,
+    (filters.team ? p.clubs[filters.team] : p.positions).join('/'), p.birthYear === null ? '' : season.year - p.birthYear,
+    ...visible.map(([key, , type]) => type === 'innings' && Number.isFinite(clubSample(p, filters.role, filters.team)[key]) ?
+      stat(clubSample(p, filters.role, filters.team)[key], type) : clubSample(p, filters.role, filters.team)[key])]);
+  const credit = sourceCredit(season);
   download('frontofficeiq-' + season.year + '-' + filters.role + '.csv', [headers, ...rows, [], credit].map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -122,7 +135,8 @@ export function comparisonView(season, ids, role, columns) {
     '<label>Metric group<select id="comparison-role">' + roleOptions(role) + '</select></label></div>' +
     '<div id="compare-hits" aria-live="polite"></div>';
   return heading('Player comparison', season.year + ' regular season · Select up to four players for a side-by-side comparison.',
-    players.length >= 2 ? button('save-comparison', 'Save comparison', '', 'primary') : '') +
+    button('period-comparison', 'Compare careers or periods') +
+    (players.length >= 2 ? button('save-comparison', 'Save comparison', '', 'primary') : '')) +
     '<section class="panel">' + chooser + '<div class="pills">' + chips + '</div>' +
     (players.length >= 2 ? '<details><summary>Metrics</summary><div class="pills">' + fields.map(([key, label]) =>
       '<label><span><input type="checkbox" data-compare-column="' + key + '"' + (columns[role].includes(key) ? ' checked' : '') + '> ' + h(label) + '</span></label>'
@@ -142,9 +156,15 @@ export function comparisonHits(season, input, picked) {
 export function playerProfile(career, year, watched) {
   const active = career.seasons.find(s => s.year === year) ?? career.seasons.at(-1);
   const isBat = active.bat?.ab > 0 || active.bat?.pa > 0;
-  const focal = isBat ? active.bat : active.pitch;
-  const fields = getMetrics(isBat ? 'bat' : 'pitch');
-  const chosen = fields.filter(([key]) => (isBat ? ['pa', 'hr', 'avg', 'ops'] : ['ipouts', 'era', 'whip', 'so']).includes(key));
+  const profileMetrics = [
+    ...(isBat ? [['PA', n(active.bat.pa)], ['HR', n(active.bat.hr)], ['OPS', stat(active.bat.ops, 'slash')]] : []),
+    ...(active.pitch ? [['IP', stat(active.pitch.ipouts, 'innings')], ['ERA', stat(active.pitch.era, 'rate')],
+      ['FIP', stat(active.pitch.fip, 'rate')]] : []),
+  ];
+  const splits = Object.entries(active.splits ?? {}).map(([team, { bat, pitch }]) =>
+    [h(team), n(bat?.pa), n(bat?.hr), stat(bat?.ops, 'slash'), stat(pitch?.ipouts, 'innings'), stat(pitch?.era, 'rate')]);
+  const defense = Object.entries(active.defense ?? {}).flatMap(([team, positions]) =>
+    Object.entries(positions).map(([pos, v]) => [h(team), h(pos), stat(v.outs, 'innings'), n(v.po), n(v.a), n(v.e)]));
   const statSeasons = [...career.seasons].reverse();
   const barMetric = isBat ? 'ops' : 'era';
   const score = s => (isBat ? s.bat : s.pitch)?.[barMetric];
@@ -156,7 +176,11 @@ export function playerProfile(career, year, watched) {
     '<div class="form-actions">' + button('profile-compare', 'Compare in ' + active.year, career.id + '/' + active.year) +
     button('watch-player', watched ? 'Remove from watchlist' : 'Add to watchlist', career.id) +
     button('profile-acquisition', 'Draft acquisition', career.id) + '</div>' +
-    metrics(chosen.map(([key, label, type]) => [label, stat(focal?.[key], type)])) +
+    metrics(profileMetrics) +
+    (splits.length ? '<details><summary>' + active.year + ' club splits</summary>' +
+      table('Player club splits', ['Club', 'PA', 'HR', 'OPS', 'IP', 'ERA'], splits) + '</details>' : '') +
+    (defense.length ? '<details><summary>' + active.year + ' defensive box scores</summary>' +
+      table('Defensive box scores', ['Club', 'Position', 'Innings', 'Putouts', 'Assists', 'Errors'], defense) + '</details>' : '') +
     '<h3>Career by season</h3>' + table('Career seasons', ['Year', 'Club', 'HR', 'OPS', 'IP', 'ERA', isBat ? 'OPS trend' : 'ERA trend'],
       statSeasons.map(s => [h(s.year), h(Object.keys(s.clubs).join(' / ')), [n(s.bat?.hr), 'numeric'],
         [stat(s.bat?.ops, 'slash'), 'numeric'], [stat(s.pitch?.ipouts, 'innings'), 'numeric'], [stat(s.pitch?.era, 'rate'), 'numeric'],
@@ -197,20 +221,31 @@ export function franchiseView(season, index) {
     Object.values(current).map(t => button('franchise-current', t.name, t.id)).join('') + '</div></section>' : '');
 }
 
-export function clubView(season, team, history) {
+export function clubView(season, team, history, dates, date) {
   const clubPlayers = season.players.filter(p => Object.hasOwn(p.clubs, team.id));
   const runDiff = team.rs === null || team.ra === null ? null : team.rs - team.ra;
   return heading(team.name, [season.year, team.league + (team.division ? ' ' + team.division : ''), team.park].filter(Boolean).join(' · '),
     button('club-players', 'Filter player database') + button('new-scenario', 'Start a scenario', '', 'primary')) +
     metrics([['Record', team.w + '–' + team.l], ['Runs scored', n(team.rs)], ['Run differential', n(runDiff)],
       ['Season participants', n(clubPlayers.length)], ['Recorded salary subtotal', usd(team.salary?.total)]]) +
-    '<div class="grid"><section class="panel"><h2>Players with club appearances</h2><p class="muted">Positions reflect appearances for this club. OPS and ERA combine season stints.</p>' +
+    '<div class="grid"><section class="panel"><h2>Regular-season club participants</h2><p class="muted">Season appearances and club-specific statistics. Official active and reserve-list membership is unavailable.</p>' +
     table('Club appearances', ['Player', 'Pos.', 'HR', 'OPS', 'IP', 'ERA', 'Reported salary'],
       clubPlayers.map(p => [playerButton(p), h(p.clubs[team.id].join(' / ') || missing),
-        [n(p.bat?.hr), 'numeric'], [stat(p.bat?.ops, 'slash'), 'numeric'], [stat(p.pitch?.ipouts, 'innings'), 'numeric'],
-        [stat(p.pitch?.era, 'rate'), 'numeric'], [usd(p.salary[team.id]), 'numeric']])) +
+        [n(clubSample(p, 'bat', team.id)?.hr), 'numeric'], [stat(clubSample(p, 'bat', team.id)?.ops, 'slash'), 'numeric'],
+        [stat(clubSample(p, 'pitch', team.id)?.ipouts, 'innings'), 'numeric'],
+        [stat(clubSample(p, 'pitch', team.id)?.era, 'rate'), 'numeric'], [usd(p.salary[team.id]), 'numeric']])) +
     '</section><section class="panel"><h2>Franchise history</h2>' +
     (history ? table('Franchise history', ['Year', 'Club', 'W', 'L'], [...history].reverse().map(t =>
       [button('historical-club', t.year, t.year + '/' + t.id, 'text'), h(t.name), [n(t.w), 'numeric'], [n(t.l), 'numeric']])) :
-      '<p class="empty">Historical franchise records are temporarily unavailable.</p>') + '</section></div>';
+      '<p class="empty">Historical franchise records are temporarily unavailable.</p>') + '</section></div>' +
+    (dates ? '<section class="panel"><h2>Dated game appearances</h2><p class="muted">Players who appeared in a regular-season game for this club on the selected date. Multiple games on one date are combined.</p>' +
+      '<div class="toolbar"><label for="appearance-date">Game date</label><select id="appearance-date">' +
+      Object.keys(dates).reverse().map(d => option(d, d, date)).join('') + '</select></div><div id="appearance-players">' +
+      appearancePlayers(season, dates[date]) + '</div></section>' : '');
+}
+
+export function appearancePlayers(season, ids) {
+  const selected = new Set(ids);
+  const rows = season.players.filter(player => selected.has(player.id)).map(player => [playerButton(player)]);
+  return table('Game participants', ['Player'], rows);
 }
