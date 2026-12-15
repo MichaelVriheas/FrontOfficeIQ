@@ -1,0 +1,34 @@
+:root{--bg:#101319;--panel:#191f29;--raised:#222b36;--ink:#eef3fa;--muted:#a5b2c2;--edge:#303b49;--accent:#63d4a5;--deep:#10251f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#090c10;color:var(--ink);font-family:Inter,"Avenir Next","Segoe UI",system-ui,sans-serif}
+.deck{min-height:100dvh;display:grid;place-items:center}
+.slide{display:none;width:min(100vw,177.7778dvh);aspect-ratio:16/9;max-height:100dvh;background:var(--bg);padding:2.6em 3.1em;font-size:min(1.52vw,2.70dvh);position:relative;overflow:auto}
+.slide.on{display:flex;flex-direction:column}
+.who{display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid var(--edge);padding-bottom:.8em}
+.who h1{font-size:2.45em;line-height:1.05;margin:0;letter-spacing:-.045em;font-weight:750}
+.who .course{color:var(--muted);font-size:.83em;font-weight:600;text-align:right}
+.wordmark{font-weight:750;color:var(--ink);letter-spacing:-.04em;font-size:1.12em}
+.wordmark em{font-style:normal;color:var(--accent)}
+.eyebrow{color:var(--accent);font-size:.66em;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:0 0 .7em}
+.body{flex:1;display:grid;grid-template-columns:1.27fr 1fr;gap:2.1em;align-items:center;padding-top:1.2em}
+.ps{display:grid;gap:1.05em}
+.ps div{border-left:.18em solid var(--accent);padding:.05em 0 .1em .85em}
+.ps b{display:block;font-size:.88em;color:var(--accent);font-weight:750}
+.ps p{margin:.27em 0 0;font-size:1.05em;line-height:1.38}
+.cards{display:grid;gap:.95em}
+.card{display:block;text-decoration:none;color:var(--deep);background:var(--accent);border:1px solid transparent;border-radius:.65em;padding:1.2em 1.3em;text-align:left;width:100%;transition:transform .15s,background .15s}
+.card.alt{color:var(--ink);background:var(--panel);border-color:var(--edge)}
+.card:hover{transform:translateY(-2px)}
+.card:focus-visible,.back:focus-visible{outline:.15em solid var(--accent);outline-offset:.2em}
+.card small{display:block;font-size:.69em;font-weight:750;letter-spacing:.10em;text-transform:uppercase}
+.card strong{display:block;font-size:1.8em;line-height:1.08;margin:.24em 0;letter-spacing:-.035em}
+.card span{display:block;font-size:.93em;line-height:1.38}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:1em;color:var(--muted);border-top:1px solid var(--edge);padding-top:.65em;margin-top:1em;font-size:.67em}
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;flex:1;align-content:center;padding:1.2em 0}
+.tk article{background:var(--panel);border:1px solid var(--edge);border-radius:.65em;padding:1.15em}
+.tk .num{color:var(--accent);font:700 .75em ui-monospace,monospace;letter-spacing:.1em}
+.tk b{display:block;font-size:1.26em;line-height:1.2;margin:.65em 0}
+.tk p{margin:0;color:var(--muted);font-size:1.04em;line-height:1.48}
+.back{align-self:flex-start;font-family:inherit;font-size:.9em;font-weight:650;background:var(--raised);color:var(--ink);border:1px solid var(--edge);border-radius:.45em;padding:.65em 1.05em;text-decoration:none;cursor:pointer}
+@media(max-width:700px) and (orientation:portrait){.deck{display:block}.slide{width:100%;aspect-ratio:auto;max-height:none;min-height:100dvh;font-size:16px;padding:28px 20px}.who h1{font-size:1.9em}.body,.tk{grid-template-columns:1fr;gap:1.1em}.body{padding:1.4em 0}.tk{align-content:start}.footer{margin-top:1.5em}.card strong{font-size:1.6em}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
