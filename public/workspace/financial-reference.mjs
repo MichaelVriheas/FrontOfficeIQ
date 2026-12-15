@@ -21,7 +21,34 @@ const SEED=[
  {player_id:'sotoju01',club:'NYN',year:2026,kind:'reported_compensation',amount:61875000,source:AP26},
  {player_id:'bellico01',club:'NYA',year:2026,kind:'reported_compensation',amount:42500000,source:AP26}
 ];
+
+// Final 2020 regular payroll (shortened season), and independently reported historical CBT measures.
+const EXTRA=[["Angels",69858103,198984916,193269044,232971346,221351742,0],["Astros",81422510,206641209,210686230,226272705,245991459,6483041],["Athletics",37304214,102225663,65325365,81759852,118141841,0],["Blue Jays",54610530,166054167,198543787,257798413,286135551,0],["Braves",62896993,172630704,214092505,248797681,234800685,14026496],["Brewers",41514490,131990136,153006350,151785069,143503166,0],["Cardinals",69331172,198350234,174439667,186465650,153544320,0],["Cubs",80584972,165665645,180512338,230302842,231124468,570309],["Diamondbacks",40297203,109387132,118290204,154506985,216099333,0],["Dodgers",98596239,285599944,293330382,268198867,417341608,103016896],["Giants",66710217,173481453,171423107,218452983,225357291,2421788],["Guardians",36441612,62212834,91592881,136663802,128186431,0],["Mariners",55213899,102679174,145137950,183361816,194481145,0],["Marlins",46304592,82332229,114348173,134909166,86926975,0],["Mets",83386464,207728776,299842423,374676003,346670456,97115609],["Nationals",76195840,174582117,160500353,134648242,133693002,0],["Orioles",23487072,76348794,82898023,89408287,179321070,0],["Padres",76324784,216467391,235082125,291204162,270351396,0],["Phillies",65073877,209370501,244413284,255327012,314329912,14351954],["Pirates",24056794,61812141,75399389,89774934,108626221,0],["Rangers",75194495,111309808,160505146,242135712,241380966,10807106],["Rays",29411350,89833652,125261660,131842751,103438452,0],["Red Sox",64338341,207640471,236149678,225767320,248859139,0],["Reds",57693627,144248891,125021497,113029357,144256289,0],["Rockies",57342920,117210393,172251358,193328169,146730542,0],["Royals",39188531,108026769,114324301,119437120,180975889,0],["Tigers",44920345,103879667,152359282,146479739,188162067,0],["Twins",52627942,145511247,173198565,177100325,141653205,0],["White Sox",52591640,177837827,215631300,200575358,91811137,0],["Yankees",83561405,208418540,267753417,296332629,319522564,62512111]];
+const EXTRA_SOURCES={
+ payroll20:'https://www.thescore.com/mlb/news/2074488',
+ cbt21:'https://www.thescore.com/mlb/news/2257302',
+ cbt22:'https://www.thescore.com/mlb/news/2550809/2022-luxury-tax-payrolls',
+ cbt23:'https://www.thescore.com/mlb/news/2802489',
+ cbt25:'https://apnews.com/article/baseball-taxes-9e4afb0bddd688fc7ffee334b4a348fe',
+ tax24:'https://www.thescore.com/mlb/news/3233650'
+};
+function clubMatch(team){
+ if(typeof team?.name!=='string')return null;
+ const name=team.name.trim().toLowerCase().replace(/cleveland indians$/,'cleveland guardians');
+ return EXTRA.find(r=>name===r[0].toLowerCase()||name.endsWith(' '+r[0].toLowerCase()))??null;
+}
+export function reportedCBT(team,year){
+ const index={2021:2,2022:3,2023:4,2025:5}[year];
+ const row=clubMatch(team);
+ return row&&index?{amount:row[index],source:EXTRA_SOURCES['cbt'+String(year).slice(-2)]}:null;
+}
+export function reportedTax(team,year){
+ const row=clubMatch(team);
+ return row&&year===2024?{amount:row[6],source:EXTRA_SOURCES.tax24}:null;
+}
+
 export function reportedPayroll(team,year){
+ if(year===2020){const row=clubMatch(team);return row?{amount:row[1],rounded:false}:null;}
  if(![2023,2024,2025,2026].includes(year)||typeof team?.name!=='string')return null;
  const name=team.name.trim().toLowerCase();
  const row=ROWS.find(r=>name===r[0].toLowerCase()||name.endsWith(' '+r[0].toLowerCase()));
@@ -32,6 +59,7 @@ export function payrollText(team,year){
  return r?(r.rounded?'$'+(r.amount/1e6).toFixed(1)+'M':usd(r.amount)):'—';
 }
 export function payrollNote(year){
+ if(year===2020)return '<p class="muted">Final 2020 payroll reflects the shortened 60-game season and prorated compensation. <a href="'+EXTRA_SOURCES.payroll20+'">Source</a>.</p>';
  if(![2023,2024,2025,2026].includes(year))return '';
  return '<p class="muted">'+(year===2026?'September 28 LRD salary commitments, rounded to $0.1M; not final 40-man payroll.':'Final reported 40-man payroll, including bonuses and other adjustments; some deferred amounts discounted.')+
  ' Neither is a cash-payment schedule or CBT payroll. <a href="'+(year===2026?LRD26:year===2023?AP23:AP25)+'">Source</a>.</p>';
@@ -112,13 +140,15 @@ export function playerSalaryPanel(career){
  '<p class="muted">Published references may not reflect later amendments or trades. <a href="'+AP26+'">2026 AP salary research</a> · import your own authorized records in Settings.</p></section>';
 }
 export function payrollPanel(team,year){
- const ref=reportedPayroll(team,year);
+ const ref=reportedPayroll(team,year),cbt=reportedCBT(team,year),tax=reportedTax(team,year);
  const records=allRecords().filter(r=>r.club===team.id&&r.year===year);
  const future=allRecords().filter(r=>r.club===team.id&&r.year>year&&r.kind==='guaranteed_cash');
  const subtotal=origin=>Object.entries(future.filter(r=>r.origin===origin).reduce((o,r)=>(o[r.year]=(o[r.year]??0)+r.amount,o),{})).sort((a,b)=>Number(a[0])-Number(b[0]));
  const summary=['Published reference','User supplied — unverified'].flatMap(origin=>subtotal(origin).map(([y,v])=>[h(y),h(origin),[usd(v),'numeric']]));
  return '<section class="panel"><h2>Financial references</h2>'+
  (ref?'<p><strong>'+h(payrollText(team,year))+'</strong> · published team financial reference</p>'+payrollNote(year):'<p class="muted">No additional published payroll figure for this club and season.</p>')+
+ (cbt?'<p><strong>'+usd(cbt.amount)+'</strong> · final reported CBT payroll. '+sourceLink(cbt)+'</p>':'')+
+ (tax?'<p><strong>'+usd(tax.amount)+'</strong> · final reported luxury tax bill. '+sourceLink(tax)+'</p>':'')+
  (records.length?financialTable(records):'')+
  (summary.length?'<h3>Known future cash payments — incomplete coverage</h3>'+table('Future cash',['Payment year','Origin','Known subtotal'],summary):'')+
  '<p class="muted">These are partial observations, not a complete team cash schedule or validated roster. No value automatically populates cash or CBT assumptions. Import records in Settings.</p></section>';
@@ -131,4 +161,21 @@ export function financialSettings(){
  '<label>Or choose a CSV file<input id="financial-file" type="file" accept=".csv,text/csv"></label>'+
  '<div class="actions">'+button('financial-template','Download CSV template')+button('financial-import','Validate and import')+button('financial-export','Export local financial data')+button('financial-clear','Clear financial data','','danger')+'</div>'+
  '<p class="muted">Financial exports are separate from the existing workspace JSON backup. <a href="https://roadsidephotos.sabr.org/baseball/data.htm">SABR historical payroll research, 1977–2004</a>.</p></section>';
+}
+
+export function tradeFinancialSummary(draft,season){
+ if(draft.kind!=='trade')return '';
+ const records=allRecords();
+ const rows=[];
+ for(const [club,ids] of [[draft.from,draft.tradeOut??[]],[draft.to,draft.tradeIn??[]]]){
+  for(const id of ids){
+   const player=season.players.find(p=>p.id===id);
+   const observed=records.filter(r=>r.player_id===id&&r.club===club&&r.year===season.year);
+   const hist=player?.salary?.[club];
+   if(Number.isFinite(hist))rows.push([h(club),h(player.name),'Lahman reported salary',usd(hist),'Historical source']);
+   for(const r of observed)rows.push([h(club),h(player?.name??id),h(LABELS[r.kind]),usd(r.amount),h(r.origin)]);
+   if(!observed.length&&!Number.isFinite(hist))rows.push([h(club),h(player?.name??id),'No financial record','—','Unknown']);
+  }
+ }
+ return rows.length?'<h3>Available financial references</h3><p class="muted">These amounts have different definitions and are not a computed trade impact. Missing salary, rights and retention terms prevent validated payroll changes.</p>'+table('Trade financial references',['Club','Player','Measure','Amount','Origin'],rows):'';
 }

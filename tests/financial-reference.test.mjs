@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reportedPayroll,payrollText,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
+import { reportedPayroll,payrollText,reportedCBT,reportedTax,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
 const header=HEADERS.join(',');
 const line='ohtansh01,LAN,2027,guaranteed_cash,2000000,https://example.com/report';
 test('reported team observations distinguish years and precision',()=>{
@@ -20,4 +20,13 @@ test('ledger validates IDs, amounts, source, duplicates and round trip',()=>{
  assert.throws(()=>parseLedger(header+'\n'+line.replace('2000000',''),ids));
  assert.throws(()=>parseLedger(header+'\n'+line.replace('https://','javascript:'),ids));
  assert.equal(mergeLedger(records,[{...records[0],amount:0}])[0].amount,0);
+});
+
+test('historical tax and payroll are distinct',()=>{
+ assert.equal(reportedPayroll({name:'Cleveland Indians'},2020).amount,36441612);
+ assert.equal(reportedCBT({name:'Cleveland Indians'},2021).amount,62212834);
+ assert.equal(reportedCBT({name:'Los Angeles Dodgers'},2025).amount,417341608);
+ assert.equal(reportedTax({name:'San Francisco Giants'},2024).amount,2421788);
+ assert.equal(reportedTax({name:'Oakland Athletics'},2024).amount,0);
+ assert.equal(reportedCBT({name:'Los Angeles Dodgers'},2026),null);
 });

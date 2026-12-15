@@ -1,4 +1,4 @@
-import { financialSettings, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
+import { financialSettings, tradeFinancialSummary, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
@@ -359,7 +359,7 @@ function updateTradeParticipants(form) {
 
 function updateDraftStatus(form) {
   const result = transactionStatus(draftInputs(form));
-  $('#draft-status').innerHTML = '<p class="notice"><strong>' + h(result.status) + '</strong> · ' + h(result.reason) + '</p>';
+  $('#draft-status').innerHTML = '<p class="notice"><strong>' + h(result.status) + '</strong> · ' + h(result.reason) + '</p>' + tradeFinancialSummary(draftInputs(form),season);
 }
 
 function readModel() {
@@ -419,7 +419,7 @@ const actions = {
       .map(([club, players]) => '<p><strong>' + h(seasonTeam(club)?.name ?? club) + '</strong></p><ul>' +
         players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul>').join('');
     openDialog(d.label || (d.player ? byName(d.player) : 'Transaction draft'), '<p><strong>' + h(result.status) +
-      '</strong> · ' + h(result.reason) + '</p>' + sides + '<p>' + h(d.note) + '</p>');
+      '</strong> · ' + h(result.reason) + '</p>' + sides + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>');
   },
   'remove-draft': value => { currentScenario().payload.drafts.splice(Number(value), 1); render(); },
   'profile-acquisition': id => { open('scenario'); openDraft({ player: season.players.some(p => p.id === id) ? id : '', label: byName(id), kind: 'trade', from: '', to: team.id }); },
