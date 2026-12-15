@@ -1,3 +1,4 @@
+import { payrollText, payrollNote, payrollPanel, playerSalaryPanel } from './financial-reference.mjs';
 import { BAT_METRICS, LINEUP_POSITIONS, MODEL_METRICS, PITCH_METRICS, scorePlayers } from './analysis.mjs';
 import { button, csvCell, download, fold, h, heading, metrics, missing, n, option, playerButton, stat, table, usd } from './ui.mjs';
 
@@ -186,7 +187,7 @@ export function playerProfile(career, year, watched) {
         [stat(s.bat?.ops, 'slash'), 'numeric'], [stat(s.pitch?.ipouts, 'innings'), 'numeric'], [stat(s.pitch?.era, 'rate'), 'numeric'],
         Number.isFinite(score(s)) ? '<meter min="0" max="' + maximum + '" value="' + score(s) + '" aria-label="' + s.year + ' ' + barMetric.toUpperCase() +
           ' ' + stat(score(s), isBat ? 'slash' : 'rate') + '"></meter>' : missing])) +
-    '<details><summary>Historical salary records</summary>' + (salaryRows.length ?
+    playerSalaryPanel(career) + '<details><summary>Historical salary records</summary>' + (salaryRows.length ?
       table('Recorded salaries', ['Season', 'Club', 'Reported salary'], salaryRows) : '<p class="empty">No salary rows for this player in the source.</p>') + '</details>';
 }
 
@@ -214,9 +215,9 @@ export function franchiseView(season, index) {
   const current = Object.fromEntries(index.franchises.map(t => [t.franchise, t]));
   const clubs = [...season.teams].sort((a, b) => a.name.localeCompare(b.name));
   return heading('Franchise explorer', season.year + ' standings and team records · Includes all 30 current franchises in the latest season.') +
-    '<section class="panel"><h2>Clubs in ' + season.year + '</h2>' + table('Season clubs', ['Club', 'League', 'W', 'L', 'Run diff.', 'Salary subtotal'],
+    '<section class="panel"><h2>Clubs in ' + season.year + '</h2>' + table('Season clubs', ['Club', 'League', 'W', 'L', 'Run diff.', 'Lahman salary subtotal', 'Published payroll'],
       clubs.map(t => [button('open-club', t.name, t.id, 'text'), h(t.league + (t.division ? ' ' + t.division : '')),
-        [n(t.w), 'numeric'], [n(t.l), 'numeric'], [n(t.rs === null || t.ra === null ? null : t.rs - t.ra), 'numeric'], [usd(t.salary?.total), 'numeric']])) + '</section>' +
+        [n(t.w), 'numeric'], [n(t.l), 'numeric'], [n(t.rs === null || t.ra === null ? null : t.rs - t.ra), 'numeric'], [usd(t.salary?.total), 'numeric'], [payrollText(t,season.year), 'numeric']])) + payrollNote(season.year) + '</section>' +
     (season.year !== index.seasons.at(-1) ? '<section class="panel"><h2>Current franchise directory</h2><div class="actions">' +
     Object.values(current).map(t => button('franchise-current', t.name, t.id)).join('') + '</div></section>' : '');
 }
@@ -227,7 +228,7 @@ export function clubView(season, team, history, dates, date) {
   return heading(team.name, [season.year, team.league + (team.division ? ' ' + team.division : ''), team.park].filter(Boolean).join(' · '),
     button('club-players', 'Filter player database') + button('new-scenario', 'Start a scenario', '', 'primary')) +
     metrics([['Record', team.w + '–' + team.l], ['Runs scored', n(team.rs)], ['Run differential', n(runDiff)],
-      ['Season participants', n(clubPlayers.length)], ['Recorded salary subtotal', usd(team.salary?.total)]]) +
+      ['Season participants', n(clubPlayers.length)], ['Recorded salary subtotal', usd(team.salary?.total)]]) + payrollPanel(team,season.year) +
     '<div class="grid"><section class="panel"><h2>Regular-season club participants</h2><p class="muted">Season appearances and club-specific statistics. Official active and reserve-list membership is unavailable.</p>' +
     table('Club appearances', ['Player', 'Pos.', 'HR', 'OPS', 'IP', 'ERA', 'Reported salary'],
       clubPlayers.map(p => [playerButton(p), h(p.clubs[team.id].join(' / ') || missing),
@@ -235,8 +236,8 @@ export function clubView(season, team, history, dates, date) {
         [stat(clubSample(p, 'pitch', team.id)?.ipouts, 'innings'), 'numeric'],
         [stat(clubSample(p, 'pitch', team.id)?.era, 'rate'), 'numeric'], [usd(p.salary[team.id]), 'numeric']])) +
     '</section><section class="panel"><h2>Franchise history</h2>' +
-    (history ? table('Franchise history', ['Year', 'Club', 'W', 'L'], [...history].reverse().map(t =>
-      [button('historical-club', t.year, t.year + '/' + t.id, 'text'), h(t.name), [n(t.w), 'numeric'], [n(t.l), 'numeric']])) :
+    (history ? table('Franchise history', ['Year', 'Club', 'W', 'L', 'Published payroll'], [...history].reverse().map(t =>
+      [button('historical-club', t.year, t.year + '/' + t.id, 'text'), h(t.name), [n(t.w), 'numeric'], [n(t.l), 'numeric'], [payrollText(t,t.year), 'numeric']])) :
       '<p class="empty">Historical franchise records are temporarily unavailable.</p>') + '</section></div>' +
     (dates ? '<section class="panel"><h2>Dated game appearances</h2><p class="muted">Players who appeared in a regular-season game for this club on the selected date. Multiple games on one date are combined.</p>' +
       '<div class="toolbar"><label for="appearance-date">Game date</label><select id="appearance-date">' +

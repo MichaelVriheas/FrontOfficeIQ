@@ -1,3 +1,4 @@
+import { financialSettings, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
@@ -185,7 +186,7 @@ function settingsView() {
     option('dark', 'Dark', pref) + option('light', 'Light', pref) + '</select></label></section>' +
     '<section class="panel"><h2>Browser storage</h2><div class="actions">' +
     button('export-workspace', 'Export saved work') + button('import-workspace-dialog', 'Import backup') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
-    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>';
+    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>' + financialSettings();
 }
 
 function render() {
@@ -502,6 +503,18 @@ const actions = {
     render();
     toast('Saved entry deleted.');
   },
+  'financial-template': () => download('frontofficeiq-financial-template.csv', HEADERS.join(',')+'\r\n', 'text/csv;charset=utf-8'),
+  'financial-import': async () => {
+    const file=$('#financial-file').files[0];
+    if(file&&file.size>1500000)throw Error('CSV exceeds 1.5 MB.');
+    const raw=$('#financial-csv').value.trim() || (file?await file.text():'');
+    const records=parseLedger(raw,new Set(index.players.map(p=>p[0])));
+    const before=readLedger(), after=mergeLedger(before,records);
+    if(!window.confirm('Import '+records.length+' user-supplied financial records? Matching local keys will be replaced; published data is unchanged.'))return;
+    saveLedger(after);render();toast('Financial ledger saved: '+after.length+' records.');
+  },
+  'financial-export': () => download('frontofficeiq-financial-ledger.csv',ledgerCSV(readLedger()),'text/csv;charset=utf-8'),
+  'financial-clear': () => {if(window.confirm('Remove imported financial records from this browser? Published records are unchanged.')){clearLedger();render();toast('Local financial ledger cleared.');}},
   'export-workspace': () => {
     const saved = [...loadWorkspace().values()];
     download('frontofficeiq-workspace.json', JSON.stringify({ version: 1, entries: saved }, null, 2), 'application/json');

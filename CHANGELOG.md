@@ -1,5 +1,11 @@
 # Changelog
 
+## Financial references and local ledger
+
+- Added 120 recent team payroll observations, selected contract references, Ohtani cash/CBT schedule, source-linked player financial records and validated local CSV import/export.
+- Added separate partial future cash subtotals on franchise and finance pages; no automatic cash/CBT substitutions or transaction application.
+
+
 ## Trade drafts and watchlists
 
 - Added two-club, multi-player trade packages to scenario drafts. Proposals remain unapplied until required evidence is available.
