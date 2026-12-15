@@ -80,4 +80,8 @@ export function trendChart(title,rows,format=n,note=''){
 }
 export const compactMoney=v=>Number.isFinite(v)?(Math.abs(v)>=1e6?(v<0?'−':'')+'$'+(Math.abs(v)/1e6).toFixed(1)+'M':usd(v)):'—';
 const clubColors={NYA:'#7e91bc',NYN:'#f28b47',BOS:'#e5777b',LAN:'#719df5',SFN:'#f5a062',CHN:'#719af2',CHA:'#b6c1cf',ATL:'#e47b83',PHI:'#ee7c87',HOU:'#ed9c58',SEA:'#65cbbd',SDN:'#d9b879',TOR:'#6ea9ef',BAL:'#f5a15d',DET:'#8faaf4',CLE:'#e3818a',MIN:'#bd9ce8',KCA:'#7eabf1',TEX:'#7c9de7',ANA:'#eb838b',OAK:'#70c6a1',ATH:'#70c6a1',TBA:'#86b7eb',MIA:'#65cbe1',MIL:'#dfc176',CIN:'#ec7c84',SLN:'#e7848b',PIT:'#e4c674',COL:'#a899e9',ARI:'#e58b92',WAS:'#e7848b'};
-export function clubMark(code){return '<span class="club-mark" style="--club-color:'+(Object.hasOwn(clubColors,code)?clubColors[code]:'var(--accent)')+'">'+h(code??'MLB')+'</span>';}
+// UI aliases only: preserve original Lahman/Retrosheet IDs for data joins and saved work.
+const clubAliases={"CHN":"CHC","CHA":"CWS","NYA":"NYY","NYN":"NYM","LAN":"LAD","SFN":"SF","SDN":"SD","SLN":"STL","KCA":"KC","TBA":"TB","WAS":"WSH","ATH":"ATH"};
+export const clubAbbr=code=>Object.hasOwn(clubAliases,code)?clubAliases[code]:code??missing;
+export const clubAbbrList=(codes,separator=' / ')=>codes.map(clubAbbr).join(separator);
+export function clubMark(code){return '<span class="club-mark" style="--club-color:'+(Object.hasOwn(clubColors,code)?clubColors[code]:'var(--accent)')+'">'+h(code?clubAbbr(code):'MLB')+'</span>';}

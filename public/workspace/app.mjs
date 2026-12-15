@@ -5,7 +5,7 @@ import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePerio
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
 import { compareScenarios, draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView, tradeParticipants } from './scenarios.mjs';
 import { resources } from './resources.mjs';
-import { barChart, compactMoney, clubMark, button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
+import { clubAbbr, clubAbbrList, barChart, compactMoney, clubMark, button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
 import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -149,7 +149,7 @@ function dashboard() {
     '<section class="panel"><h2>League payroll comparison</h2>'+barChart('Published payroll · top six',payrolls.map(r=>({label:r.team.name,labelHtml:button('open-club',r.team.name,r.team.id,'text'),value:r.value})),compactMoney,'Reported payroll only; not CBT or remaining contractual commitments.')+payrollNote(season.year)+'</section></div>'+
     '<div class="grid"><section class="panel"><h2>Home run leaders</h2>'+barChart('Recorded home runs',topHitters.map(p=>({label:p.name,labelHtml:playerButton(p),value:p.bat.hr})))+'</section>'+
     '<section class="panel"><h2>Strikeout leaders</h2>'+barChart('Recorded pitching strikeouts',topPitchers.map(p=>({label:p.name,labelHtml:playerButton(p),value:p.pitch.so})))+'</section></div>'+
-    '<div class="grid"><section class="panel"><h2>Saved scenarios</h2>'+(recent.length?'<ul class="rows">'+recent.map(e=>'<li><span>'+h(e.payload.name)+'<small>'+h(e.payload.team)+' · '+e.payload.season+'</small></span>'+button('open-entry','Open',e.id)+'</li>').join('')+'</ul>':'<p class="empty">Start a club scenario to save lineup and payroll research here.</p>')+
+    '<div class="grid"><section class="panel"><h2>Saved scenarios</h2>'+(recent.length?'<ul class="rows">'+recent.map(e=>'<li><span>'+h(e.payload.name)+'<small>'+h(clubAbbr(e.payload.team))+' · '+e.payload.season+'</small></span>'+button('open-entry','Open',e.id)+'</li>').join('')+'</ul>':'<p class="empty">Start a club scenario to save lineup and payroll research here.</p>')+
     '<div class="actions">'+button('new-scenario','Start '+team.name+' scenario')+'</div></section><section class="panel"><h2>'+h(watchlistName())+'</h2>'+(watched.length?'<ul class="rows">'+watched.map(id=>'<li><span>'+playerButton({id,name:byName(id)})+'</span></li>').join('')+'</ul>':'<p class="empty">Watch players from the database or career profiles.</p>')+'<button data-view="saved" type="button">Open saved work</button></section></div>';
 }
 
@@ -533,7 +533,7 @@ const actions = {
   'compare-scenarios': () => {
     const saved = [...entries.values()].filter(entry => entry.kind === 'scenario');
     const choices = selected => saved.map(entry => option(entry.id,
-      entry.payload.name + ' · ' + entry.payload.team + ' ' + entry.payload.season, selected)).join('');
+      entry.payload.name + ' · ' + clubAbbr(entry.payload.team) + ' ' + entry.payload.season, selected)).join('');
     openDialog('Compare saved scenarios', '<div class="form-fields"><label>First scenario<select id="compare-scenario-first">' +
       choices(saved[0].id) + '</select></label><label>Second scenario<select id="compare-scenario-second">' +
       choices(saved[1].id) + '</select></label></div><div id="scenario-comparison"></div>');
@@ -631,7 +631,7 @@ async function renderPeriodComparison(form) {
   if (form !== $('#period-form') || role !== periodRole) return;
   const periods = careers.map((career, i) => summarizePeriod(career, role, selections[i].from, selections[i].to));
   const sample = ['Recorded seasons', ...periods.map(p => h(p.years.join(', ') || 'None'))];
-  const clubs = ['Clubs', ...periods.map(p => h(p.clubs.join(' / ') || '—'))];
+  const clubs = ['Clubs', ...periods.map(p => h(clubAbbrList(p.clubs) || '—'))];
   const values = getMetrics(role).map(([key, label, unit]) => [label, ...periods.map(p => [stat(p.stats[key], unit), 'numeric'])]);
   $('#period-results').innerHTML =
     '<p class="muted">Rates are rebuilt from recorded totals. Period FIP is weighted by innings. Figures lack era and park adjustments.</p>' +

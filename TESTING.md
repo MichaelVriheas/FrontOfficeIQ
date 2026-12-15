@@ -33,3 +33,7 @@ Targeted checks verify mapped direct URLs, unmatched search fallback, historical
 ## December 14, 2026 — final project verification
 
 Twelve targeted checks against the current JavaScript modules passed in a V8 fixture environment: 2026 first-year CBT at $244M, $264M and $284M ($0, $4M and $10.4M respectively); unknown CBT input; $12M undiscounted modeled surplus for a $20M salary and 4 WAR at $8M/WAR; unknown contract input; pooled .220 AVG and .440 OPS for the 22-single/100-AB fixture; ERA ranking with ties and missing input; same-club trade invalidity; cross-club draft remaining unverified; new scenario validation; profile contract-tab markup. These are targeted checks, not a full Node test suite or deployed browser test. Michael reported that the presentation displayed without styling; after moving the CSS and JS into same-origin files, he confirmed the presentation worked. Classmate testing is not established by these checks.
+
+## Peer feedback and team labels
+
+Michael reported that a friend tested FrontOfficeIQ and liked it overall, but suggested more recognizable club abbreviations, including CHC rather than CHN. Added display-only aliases for common historical database codes across player research, club monograms, comparisons, saved scenarios and financial views. Original team keys, ledger CSV schema and joins are unchanged. Historical codes without aliases remain as recorded. Targeted checks verify aliases, unknown-code fallback and preservation of team IDs in navigation. Live deployment not independently checked.

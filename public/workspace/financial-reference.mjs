@@ -1,4 +1,4 @@
-import { barChart, compactMoney, h, usd, table, button, csvCell } from './ui.mjs';
+import { clubAbbr, clubAbbrList, barChart, compactMoney, h, usd, table, button, csvCell } from './ui.mjs';
 // Independently recorded financial facts. Last column: rounded September 2026 LRD observations.
 const ROWS=[["Angels",230450201,178975716,207406579,179.8],["Astros",212152828,244875028,236422020,249.5],["Athletics",62678156,66467058,80981480,98.7],["Blue Jays",217771850,218430267,253085735,275.4],["Braves",201457158,233983496,218594102,263.9],["Brewers",133626152,120338616,124894611,143.5],["Cardinals",173076856,178307638,139054024,94.7],["Cubs",195546627,229724211,212035018,248.8],["Diamondbacks",128891972,177136401,185110923,192.8],["Dodgers",241318147,270841245,345260789,338],["Giants",199846286,210889334,182918169,197.6],["Guardians",96142370,109502409,104157260,74.2],["Mariners",136588413,145385974,167294695,170.5],["Marlins",109452470,98142446,68748295,83],["Mets",319533995,333262507,342075298,346.8],["Nationals",110743794,130310823,107686884,90.3],["Orioles",79264089,105416838,165575762,169.2],["Padres",257201438,171989899,217572711,223.9],["Phillies",249224162,249094493,291917801,291.7],["Pirates",72518237,87300901,87229698,107.6],["Rangers",241138664,240847326,229863693,192.5],["Rays",83828478,90342690,80783818,98.3],["Red Sox",203096349,188194381,198195741,210.2],["Reds",93330389,106970322,121385819,128.3],["Rockies",161308532,151284860,128727478,117],["Royals",100299784,121823972,141476898,149.8],["Tigers",125411146,101035919,162891087,202.1],["Twins",166950772,132543419,128985983,109.5],["White Sox",178557920,153903789,87847134,98],["Yankees",283769980,310916392,301524971,304.6]];
 const AP23='https://www.thescore.com/mlb/news/3233651/major-league-baseball-final-payrolls-2024-vs-2023-list';
@@ -183,7 +183,7 @@ function allRecords(){
 function sourceLink(r){return '<a href="'+h(r.source)+'" target="_blank" rel="noopener noreferrer">Source</a>';}
 function financialTable(rows){
  return table('Financial records',['Year','Club','Player','Measure','Amount','Origin','Evidence'],
- rows.map(r=>[h(r.year),h(r.club),h(financialNames.get(r.player_id)??(r.player_id||'Team')),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
+ rows.map(r=>[h(r.year),h(clubAbbr(r.club)),h(financialNames.get(r.player_id)??(r.player_id||'Team')),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
 }
 
 // Keep original contract values, salary rates, cash, bonus and CBT measures distinct.
@@ -197,11 +197,11 @@ export function playerFinancialSummary(career,year,localRecords){
 }
 export function playerSalaryPanel(career,year){
  const {contract,records,selected}=playerFinancialSummary(career,year);
- const salaryText=selected.length?selected.map(r=>'<p><strong>'+h(usd(r.amount))+'</strong> · '+h(LABELS[r.kind]??'Historical reported salary')+' · '+h(r.club)+' · '+h(r.origin)+' · '+sourceLink(r)+'</p>').join(''):'<p class="muted">No sourced salary for '+h(year)+'.</p>';
- const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>Signing club: '+h(contract[2])+' · '+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
+ const salaryText=selected.length?selected.map(r=>'<p><strong>'+h(usd(r.amount))+'</strong> · '+h(LABELS[r.kind]??'Historical reported salary')+' · '+h(clubAbbr(r.club))+' · '+h(r.origin)+' · '+sourceLink(r)+'</p>').join(''):'<p class="muted">No sourced salary for '+h(year)+'.</p>';
+ const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>Signing club: '+h(clubAbbr(contract[2]))+' · '+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
  const research='https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name);
  const spotrac='https://www.google.com/search?q='+encodeURIComponent('site:spotrac.com/mlb '+career.name+' contract salary');
- const rows=records.map(r=>[h(r.year),h(r.club),h(LABELS[r.kind]??'Historical reported salary'),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]);
+ const rows=records.map(r=>[h(r.year),h(clubAbbr(r.club)),h(LABELS[r.kind]??'Historical reported salary'),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]);
  return '<section class="panel"><h3>Salary &amp; contract</h3><h4>'+h(year)+' financial information</h4>'+salaryText+contractText+
  (rows.length?'<details open><summary>Salary history &amp; payment schedule</summary>'+table('Salary and payment history',['Year','Club','Measure','Amount','Origin','Evidence'],rows)+'</details>':'')+
  '<p class="muted">Salary rates may be prorated; nominal AAV is not annual cash or CBT AAV. Original terms may not reflect later amendments. <a href="'+h(research)+'" target="_blank" rel="noopener noreferrer">Research this player’s financial history</a> · <a href="'+AP26+'">2026 AP salary list</a> · <a href="'+h(spotrac)+'" target="_blank" rel="noopener noreferrer">Find Spotrac contract</a>.</p></section>';
@@ -224,7 +224,7 @@ export function financialSettings(){
  let count=0,error='';try{count=readLedger().length;}catch(e){error=e.message;}
  return '<section class="panel"><h2>Financial data ledger</h2><p class="muted">'+h(error||count+' local records. Imported amounts are user supplied and never treated as verified or merged with published figures.')+'</p>'+
  '<p class="muted">Published coverage: '+h(financialCoverageSummary())+'</p>'+
- '<p>Import CSV with player ID (from profile), club code, year, kind, whole US dollars and HTTPS source. Leave player ID blank for team totals. Supported kinds: '+h(KINDS.join(', '))+'. Same-key local records are replaced only after confirmation.</p>'+
+ '<p>Import CSV with player ID (from profile), original database club code (e.g. CHN for the Cubs, not the display abbreviation CHC), year, kind, whole US dollars and HTTPS source. Leave player ID blank for team totals. Supported kinds: '+h(KINDS.join(', '))+'. Same-key local records are replaced only after confirmation.</p>'+
  '<label>Paste CSV<textarea id="financial-csv" rows="5" placeholder="'+h(HEADERS.join(','))+'"></textarea></label>'+
  '<label>Or choose a CSV file<input id="financial-file" type="file" accept=".csv,text/csv"></label>'+
  '<div class="actions">'+button('financial-template','Download CSV template')+button('financial-import','Validate and import')+button('financial-export','Export local financial data')+button('financial-clear','Clear financial data','','danger')+'</div>'+
@@ -240,9 +240,9 @@ export function tradeFinancialSummary(draft,season){
    const player=season.players.find(p=>p.id===id);
    const observed=records.filter(r=>r.player_id===id&&r.club===club&&r.year===season.year);
    const hist=player?.salary?.[club];
-   if(Number.isFinite(hist))rows.push([h(club),h(player.name),'Lahman reported salary',usd(hist),'Historical source']);
-   for(const r of observed)rows.push([h(club),h(player?.name??id),h(LABELS[r.kind]),usd(r.amount),h(r.origin)]);
-   if(!observed.length&&!Number.isFinite(hist))rows.push([h(club),h(player?.name??id),'No financial record','—','Unknown']);
+   if(Number.isFinite(hist))rows.push([h(clubAbbr(club)),h(player.name),'Lahman reported salary',usd(hist),'Historical source']);
+   for(const r of observed)rows.push([h(clubAbbr(club)),h(player?.name??id),h(LABELS[r.kind]),usd(r.amount),h(r.origin)]);
+   if(!observed.length&&!Number.isFinite(hist))rows.push([h(clubAbbr(club)),h(player?.name??id),'No financial record','—','Unknown']);
   }
  }
  return rows.length?'<h3>Available financial references</h3><p class="muted">These amounts have different definitions and are not a computed trade impact. Missing salary, rights and retention terms prevent validated payroll changes.</p>'+table('Trade financial references',['Club','Player','Measure','Amount','Origin'],rows):'';

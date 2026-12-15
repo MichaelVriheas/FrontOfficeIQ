@@ -1,7 +1,7 @@
 import {savantProfileLink} from './savant.mjs';
 import { reportedPayroll, payrollText, payrollNote, payrollPanel, playerSalaryPanel, playerFinancialSummary } from './financial-reference.mjs';
 import { BAT_METRICS, LINEUP_POSITIONS, MODEL_METRICS, PITCH_METRICS, scorePlayers } from './analysis.mjs';
-import { barChart, trendChart, compactMoney, clubMark, button, csvCell, download, fold, h, heading, metrics, missing, n, option, playerButton, stat, table, usd } from './ui.mjs';
+import { clubAbbr, clubAbbrList, barChart, trendChart, compactMoney, clubMark, button, csvCell, download, fold, h, heading, metrics, missing, n, option, playerButton, stat, table, usd } from './ui.mjs';
 
 const PAGE = 30;
 const PLAYER_COLUMNS = {
@@ -96,7 +96,7 @@ export function databaseResults(season, filters, compare, watchlist) {
   const visible = getMetrics(filters.role).filter(([key]) => filters.columns[filters.role].includes(key));
   const headers = [sortColumn('name', 'Player', filters), 'Clubs', 'Pos.', 'Age', ...visible.map(([key, label]) => sortColumn(key, label, filters)), 'Actions'];
   const cells = rows.slice(start, start + PAGE).map(p => [
-    playerButton(p), h(filters.team || Object.keys(p.clubs).join(' / ')), h((filters.team ? p.clubs[filters.team] : p.positions).slice(0, 3).join(' / ') || missing),
+    playerButton(p), h(filters.team ? clubAbbr(filters.team) : clubAbbrList(Object.keys(p.clubs))), h((filters.team ? p.clubs[filters.team] : p.positions).slice(0, 3).join(' / ') || missing),
     [n(p.birthYear === null ? null : season.year - p.birthYear), 'numeric'],
     ...visible.map(([key, , type]) => [stat(clubSample(p, filters.role, filters.team)[key], type), 'numeric']),
     [button('toggle-compare', compare.includes(p.id) ? 'Selected' : 'Compare', p.id) +
@@ -112,7 +112,7 @@ export function exportPlayers(season, filters) {
   const visible = getMetrics(filters.role).filter(([key]) => filters.columns[filters.role].includes(key));
   const headers = ['FrontOfficeIQ player ID', 'Player', 'Teams', 'Season', 'Position', 'Age (year minus birth year)',
     ...visible.map(([key, label]) => key === 'ipouts' ? 'IP (innings.outs)' : label)];
-  const rows = selectPlayers(season, filters).map(p => [p.id, p.name, (filters.team || Object.keys(p.clubs).join('/')), season.year,
+  const rows = selectPlayers(season, filters).map(p => [p.id, p.name, (filters.team ? clubAbbr(filters.team) : clubAbbrList(Object.keys(p.clubs),'/')), season.year,
     (filters.team ? p.clubs[filters.team] : p.positions).join('/'), p.birthYear === null ? '' : season.year - p.birthYear,
     ...visible.map(([key, , type]) => type === 'innings' && Number.isFinite(clubSample(p, filters.role, filters.team)[key]) ?
       stat(clubSample(p, filters.role, filters.team)[key], type) : clubSample(p, filters.role, filters.team)[key])]);
@@ -129,7 +129,7 @@ export function comparisonView(season, ids, role, columns) {
   const featured=fields.filter(([key])=>(role==='bat'?['hr','ops','woba']:['ipouts','era','fip']).includes(key));
   const cards='<div class="compare-cards">'+players.map(p=>'<article class="compare-card"><div class="card-head">'+clubMark(Object.keys(p.clubs)[0])+'<div>'+playerButton(p)+'<small>'+h(p.positions.join(' / '))+'</small></div></div><dl>'+featured.map(([k,label,unit])=>'<dt>'+h(label)+'</dt><dd>'+h(stat(p[role]?.[k],unit))+'</dd>').join('')+'</dl></article>').join('')+'</div>';
   const roster = [
-    ['Club stints', ...players.map(p => h(Object.keys(p.clubs).join(' / ')))],
+    ['Club stints', ...players.map(p => h(clubAbbrList(Object.keys(p.clubs))))],
     ['Positions', ...players.map(p => h(p.positions.join(' / ') || missing))],
     ['Age in season year', ...players.map(p => n(p.birthYear === null ? null : season.year - p.birthYear))],
     ['Historical salary records', ...players.map(p => h(Object.entries(p.salary).map(([team, value]) => team + ' ' + usd(value)).join(' · ') || missing))],
@@ -153,7 +153,7 @@ export function comparisonHits(season, input, picked) {
   if (!q) return '';
   const results = season.players.filter(p => !picked.includes(p.id) && fold(p.name).includes(q)).slice(0, 8);
   return results.length ? '<ul class="rows">' + results.map(p => '<li><span>' + playerButton(p) + ' <small>' +
-    h(Object.keys(p.clubs).join(' / ')) + '</small></span>' + button('toggle-compare', 'Add to comparison', p.id) + '</li>').join('') + '</ul>' :
+    h(clubAbbrList(Object.keys(p.clubs))) + '</small></span>' + button('toggle-compare', 'Add to comparison', p.id) + '</li>').join('') + '</ul>' :
     '<p class="empty">No matching players in this season.</p>';
 }
 
@@ -170,7 +170,7 @@ function profileAnalytics(career,active,isBat){
    const seasons=[...career.seasons].reverse().filter(s=>role==='bat'?(s.bat?.pa>0||s.bat?.ab>0):!!s.pitch);
    return '<section class="panel"><h3>'+h(title)+' · '+h(active.year)+'</h3><p class="muted">'+available+' of '+fields.length+' metrics available for this season. Indexes compare with all covered major leagues in that season; no park adjustment. For batting indexes, higher is better; pitching run indexes, lower is better.</p>'+metrics(highlights)+
     '<details open><summary>Complete '+h(role==='bat'?'batting':'pitching')+' statistics</summary>'+table(title,['Metric','Value'],seasonRows)+'</details>'+
-    '<details><summary>Advanced statistics by season</summary>'+table(title+' by season',['Year','Club',...careerFields.map(x=>x[1])],seasons.map(s=>[h(s.year),h(Object.keys(s.clubs).join(' / ')),...careerFields.map(([key,,unit])=>[stat(s[role]?.[key],unit),'numeric'])]))+'</details></section>';
+    '<details><summary>Advanced statistics by season</summary>'+table(title+' by season',['Year','Club',...careerFields.map(x=>x[1])],seasons.map(s=>[h(s.year),h(clubAbbrList(Object.keys(s.clubs))),...careerFields.map(([key,,unit])=>[stat(s[role]?.[key],unit),'numeric'])]))+'</details></section>';
  }).join('');
  const fg='https://www.fangraphs.com/players';
  return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP and DRS are not yet available as validated data in this release. Statcast metrics are available through the external player profile link. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
@@ -185,9 +185,9 @@ export function playerProfile(career, year, watched, selectedTab='overview') {
       ['FIP', stat(active.pitch.fip, 'rate')]] : []),
   ];
   const splits = Object.entries(active.splits ?? {}).map(([team, { bat, pitch }]) =>
-    [h(team), n(bat?.pa), n(bat?.hr), stat(bat?.ops, 'slash'), stat(pitch?.ipouts, 'innings'), stat(pitch?.era, 'rate')]);
+    [h(clubAbbr(team)), n(bat?.pa), n(bat?.hr), stat(bat?.ops, 'slash'), stat(pitch?.ipouts, 'innings'), stat(pitch?.era, 'rate')]);
   const defense = Object.entries(active.defense ?? {}).flatMap(([team, positions]) =>
-    Object.entries(positions).map(([pos, v]) => [h(team), h(pos), stat(v.outs, 'innings'), n(v.po), n(v.a), n(v.e), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&Number.isFinite(v.e)&&v.po+v.a+v.e>0?(v.po+v.a)/(v.po+v.a+v.e):null,'slash'), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&v.outs>0?27*(v.po+v.a)/v.outs:null,'rate')]));
+    Object.entries(positions).map(([pos, v]) => [h(clubAbbr(team)), h(pos), stat(v.outs, 'innings'), n(v.po), n(v.a), n(v.e), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&Number.isFinite(v.e)&&v.po+v.a+v.e>0?(v.po+v.a)/(v.po+v.a+v.e):null,'slash'), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&v.outs>0?27*(v.po+v.a)/v.outs:null,'rate')]));
   const statSeasons = [...career.seasons].reverse();
   const barMetric = isBat ? 'ops' : 'era';
   const score = s => (isBat ? s.bat : s.pitch)?.[barMetric];
@@ -198,13 +198,13 @@ export function playerProfile(career, year, watched, selectedTab='overview') {
   const profileClubs=Object.keys(active.clubs);
   const tabs=[['overview','Overview'],['analytics','Analytics'],['contract','Salary & contract'],['defense','Defense & splits'],['career','Career history']];
   const panel=(key,body)=>'<div class="profile-tab-content" data-profile-panel="'+key+'"'+(key===selectedTab?'':' hidden')+'>'+body+'</div>';
-  const careerTable=table('Career seasons',['Year','Club','HR','OPS','IP','ERA',isBat?'OPS trend':'ERA trend'],statSeasons.map(s=>[h(s.year),h(Object.keys(s.clubs).join(' / ')),[n(s.bat?.hr),'numeric'],[stat(s.bat?.ops,'slash'),'numeric'],[stat(s.pitch?.ipouts,'innings'),'numeric'],[stat(s.pitch?.era,'rate'),'numeric'],Number.isFinite(score(s))&&score(s)>=0?'<meter min="0" max="'+maximum+'" value="'+score(s)+'" aria-label="'+s.year+' '+barMetric.toUpperCase()+' '+stat(score(s),isBat?'slash':'rate')+'"></meter>':missing]));
+  const careerTable=table('Career seasons',['Year','Club','HR','OPS','IP','ERA',isBat?'OPS trend':'ERA trend'],statSeasons.map(s=>[h(s.year),h(clubAbbrList(Object.keys(s.clubs))),[n(s.bat?.hr),'numeric'],[stat(s.bat?.ops,'slash'),'numeric'],[stat(s.pitch?.ipouts,'innings'),'numeric'],[stat(s.pitch?.era,'rate'),'numeric'],Number.isFinite(score(s))&&score(s)>=0?'<meter min="0" max="'+maximum+'" value="'+score(s)+'" aria-label="'+s.year+' '+barMetric.toUpperCase()+' '+stat(score(s),isBat?'slash':'rate')+'"></meter>':missing]));
   const defenseTable=(splits.length?'<section class="panel"><h3>'+active.year+' club splits</h3>'+table('Player club splits',['Club','PA','HR','OPS','IP','ERA'],splits)+'</section>':'<section class="panel"><h3>Club splits</h3><p class="muted">No separate multi-club stint table for this season.</p></section>')+
     (defense.length?'<section class="panel"><h3>'+active.year+' defensive box scores</h3>'+table('Defensive box scores',['Club','Position','Innings','Putouts','Assists','Errors','FPCT','RF/9'],defense)+'</section>':'<section class="panel"><h3>Defensive statistics</h3><p class="muted">No fielding observations available for this season.</p></section>');
   const trend=trendChart(isBat?'Career OPS':'Career ERA',career.seasons.map(s=>({label:String(s.year),value:score(s)})),v=>stat(v,isBat?'slash':'rate'),'Regular-season totals; no era or park adjustment.');
   const schedule=finances.records.filter(r=>r.kind==='guaranteed_cash'&&r.origin==='Published reference'&&r.year>=active.year);
-  const cashChart=schedule.length?'<section class="panel">'+barChart('Published scheduled cash',schedule.map(r=>({label:String(r.year)+' · '+r.club,value:r.amount})),compactMoney,'Known individual payments only; not a complete contract, cash or CBT schedule.')+'</section>':'';
-  return '<div class="profile-hero">'+clubMark(profileClubs[0])+'<div class="profile-meta"><span class="eyebrow-ui">Player dossier / '+h(profileClubs.join(' · '))+'</span><h3>'+h(career.name)+'</h3><p class="muted">'+h(active.positions.join(' / ')||missing)+' · Bats / throws '+h(career.bats??missing)+' / '+h(career.throws??missing)+' · Born '+h(career.birth??missing)+' · Debut '+h(career.debut??missing)+'</p></div><label>Profile season<select id="profile-season">'+statSeasons.map(s=>option(s.year,s.year,active.year)).join('')+'</select></label></div>'+
+  const cashChart=schedule.length?'<section class="panel">'+barChart('Published scheduled cash',schedule.map(r=>({label:String(r.year)+' · '+clubAbbr(r.club),value:r.amount})),compactMoney,'Known individual payments only; not a complete contract, cash or CBT schedule.')+'</section>':'';
+  return '<div class="profile-hero">'+clubMark(profileClubs[0])+'<div class="profile-meta"><span class="eyebrow-ui">Player dossier / '+h(clubAbbrList(profileClubs,' · '))+'</span><h3>'+h(career.name)+'</h3><p class="muted">'+h(active.positions.join(' / ')||missing)+' · Bats / throws '+h(career.bats??missing)+' / '+h(career.throws??missing)+' · Born '+h(career.birth??missing)+' · Debut '+h(career.debut??missing)+'</p></div><label>Profile season<select id="profile-season">'+statSeasons.map(s=>option(s.year,s.year,active.year)).join('')+'</select></label></div>'+
     '<div class="form-actions">'+button('profile-compare','Compare in '+active.year,career.id+'/'+active.year,'primary')+button('watch-player',watched?'Remove from watchlist':'Add to watchlist',career.id)+button('profile-acquisition','Draft acquisition (workspace season)',career.id)+savantProfileLink(career)+'</div>'+
     '<div class="profile-tabs" role="group" aria-label="Player profile sections">'+tabs.map(([key,label])=>'<button type="button" data-action="profile-tab" data-value="'+key+'" data-profile-tab="'+key+'" aria-pressed="'+(key===selectedTab)+'">'+h(label)+'</button>').join('')+'</div>'+
     panel('overview',metrics(profileMetrics)+'<div class="profile-summary"><section class="panel"><h3>Salary &amp; contract snapshot</h3>'+financialSummary+(contract?metrics([['Original contract',usd(contract[5])],['Contract seasons',contract[3]+'–'+contract[4]],['Nominal AAV',usd(contract[5]/(contract[4]-contract[3]+1))]]):'<p class="muted">No documented original contract.</p>')+button('profile-tab','View financial history','contract')+'</section><section class="panel"><h3>Career performance</h3>'+trend+button('profile-tab','View career history','career')+'</section></div><section class="panel"><h3>Research overview</h3><p class="muted">Player ID: '+h(career.id)+' · '+n(career.seasons.length)+' recorded seasons. Detailed analytics, financial records, fielding and club splits are available in the sections above.</p>'+button('profile-tab','View analytics','analytics')+'</section>')+
@@ -231,7 +231,7 @@ export function valuationView(season, model, ranks, dirty, entry) {
     '<section class="panel"><h2>Rankings</h2><p class="muted">' + n(result.length) +
     ' qualifying players · Showing up to 50. Scores use weighted percentiles.</p>' +
     table('Valuation rankings', ['Rank', 'Player', 'Clubs', 'Score'], result.slice(0, 50).map(({ player, score }, i) =>
-      [n(i + 1), playerButton(player), h(Object.keys(player.clubs).join(' / ')), ['<span class="score-cell"><meter min="0" max="100" value="'+score.toFixed(2)+'" aria-label="Ranking score"></meter>'+score.toFixed(1)+'</span>', 'numeric']])) + '</section>';
+      [n(i + 1), playerButton(player), h(clubAbbrList(Object.keys(player.clubs))), ['<span class="score-cell"><meter min="0" max="100" value="'+score.toFixed(2)+'" aria-label="Ranking score"></meter>'+score.toFixed(1)+'</span>', 'numeric']])) + '</section>';
 }
 
 export function franchiseView(season, index) {
