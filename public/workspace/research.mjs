@@ -1,3 +1,4 @@
+import {savantPanel} from './savant.mjs';
 import { payrollText, payrollNote, payrollPanel, playerSalaryPanel } from './financial-reference.mjs';
 import { BAT_METRICS, LINEUP_POSITIONS, MODEL_METRICS, PITCH_METRICS, scorePlayers } from './analysis.mjs';
 import { button, csvCell, download, fold, h, heading, metrics, missing, n, option, playerButton, stat, table, usd } from './ui.mjs';
@@ -28,7 +29,8 @@ function positionOptions(selected) {
 function clubSample(player, role, club) {
   if (!club) return player[role];
   if (!Object.hasOwn(player.clubs, club)) return null;
-  return player.splits ? player.splits[club]?.[role] : player[role];
+  const s=player.splits ? player.splits[club]?.[role] : player[role];
+  return s?Object.fromEntries(Object.entries(s).filter(([k])=>!k.startsWith('sc_'))):s;
 }
 
 export function sourceCredit(season) {
@@ -156,7 +158,7 @@ export function comparisonHits(season, input, picked) {
 
 
 function profileAnalytics(career,active,isBat){
- const groups=[['bat','Batting analytics',BAT_METRICS],['pitch','Pitching analytics',PITCH_METRICS]];
+ const groups=[['bat','Batting analytics',BAT_METRICS.filter(f=>!f[0].startsWith('sc_'))],['pitch','Pitching analytics',PITCH_METRICS.filter(f=>!f[0].startsWith('sc_'))]];
  const blocks=groups.filter(([role])=>role==='bat'?isBat:!!active.pitch).map(([role,title,fields])=>{
    const sample=active[role]??{};
    const headline=(role==='bat'?['jb_war','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','babip','bb_rate','k_rate','sb_rate']:['jb_war','era','fip','whip','k9','bb9','hr9','k_rate','bb_rate','kbb_rate','k_bb','era_index','fip_index']);
@@ -171,7 +173,7 @@ function profileAnalytics(career,active,isBat){
  }).join('');
  const tracking='https://baseballsavant.mlb.com/';
  const fg='https://www.fangraphs.com/players';
- return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA and Statcast tracking measures (xBA, xSLG, xwOBA, exit velocity, barrel rate, hard-hit rate and sprint speed) are not yet available as validated data in this release. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
+ return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA are not yet available as validated data in this release. Statcast is supported separately via imported leaderboards. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
 }
 
 export function playerProfile(career, year, watched) {
@@ -196,7 +198,7 @@ export function playerProfile(career, year, watched) {
     '<div class="form-actions">' + button('profile-compare', 'Compare in ' + active.year, career.id + '/' + active.year) +
     button('watch-player', watched ? 'Remove from watchlist' : 'Add to watchlist', career.id) +
     button('profile-acquisition', 'Draft acquisition', career.id) + '</div>' +
-    metrics(profileMetrics) + playerSalaryPanel(career,active.year) + profileAnalytics(career,active,isBat) +
+    metrics(profileMetrics) + playerSalaryPanel(career,active.year) + profileAnalytics(career,active,isBat) + savantPanel(career,active) +
     (splits.length ? '<details><summary>' + active.year + ' club splits</summary>' +
       table('Player club splits', ['Club', 'PA', 'HR', 'OPS', 'IP', 'ERA'], splits) + '</details>' : '') +
     (defense.length ? '<details><summary>' + active.year + ' defensive box scores</summary>' +

@@ -16,6 +16,7 @@ from zipfile import ZipFile
 import retrosheet
 import advanced_analytics as advanced
 import blended_war
+import savant_ids
 
 RELEASE = "2025"
 COMMIT = "b5e7327707fff91ff3bdcbe1f6892c8c5015cf1d"
@@ -130,7 +131,7 @@ def identity(row):
     }
 
 
-def generate(archive, output, retro_archive=None, war_archive=None):
+def generate(archive, output, retro_archive=None, war_archive=None, register_archive=None):
     teams = {}
     seasons = defaultdict(list)
     people = {}
@@ -304,6 +305,15 @@ def generate(archive, output, retro_archive=None, war_archive=None):
             franchise_history[record["franchise"]].append({"year": year, **record})
     for franchise, records in franchise_history.items():
         dump(output / "franchise" / f"{franchise}.json", records)
+    mlbam = {}
+    if register_archive:
+        try:
+            with ZipFile(register_archive) as register:
+                mlbam = savant_ids.crosswalk(register, people, careers)
+        except (OSError, ValueError, csv.Error) as exc:
+            print(f"Optional Chadwick ID crosswalk unavailable: {exc}")
+    dump(output / "mlbam-map.json", {"source": savant_ids.SOURCE, "ids": mlbam})
+    print(f"Matched {len(mlbam)} MLBAM identities")
     dump(output / "index.json", {
         "seasons": sorted(seasons), "release": RELEASE, "license": LICENSE, "dataVersion": COMMIT,
         "salarySeasons": sorted({year for year, _, _ in salaries}),
@@ -325,6 +335,8 @@ def main():
     parser.add_argument("--archive", type=Path, help="Use a local copy of the pinned CSV archive")
     parser.add_argument("--retrosheet-archive", type=Path, help="Use a local copy of the pinned Retrosheet CSV archive")
     parser.add_argument("--war-file", type=Path, help="Use an authorized local copy of the pinned historical WAR CSV")
+    parser.add_argument("--register-file", type=Path, help="Use a local copy of the pinned Chadwick Register archive")
+    parser.add_argument("--skip-register", action="store_true", help="Skip optional MLBAM crosswalk")
     parser.add_argument("--skip-war", action="store_true", help="Skip optional historical blended WAR")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
@@ -344,9 +356,18 @@ def main():
                 except (OSError, ValueError) as exc:
                     print(f"Optional blended WAR download unavailable: {exc}")
                     war_archive = None
+        register_archive = None
+        if not args.skip_register:
+            register_archive = args.register_file or Path(tempdir) / "register.zip"
+            if args.register_file is None:
+                try:
+                    fetch(savant_ids.URL, register_archive)
+                except (OSError, ValueError) as exc:
+                    print(f"Optional Chadwick download unavailable: {exc}")
+                    register_archive = None
         with ZipFile(args.archive or fetched) as archive:
             built = Path(tempdir) / "baseball"
-            generate(archive, built, retro_archive, war_archive)
+            generate(archive, built, retro_archive, war_archive, register_archive)
         # Retain the prior build when source validation fails.
         args.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(built, args.output, dirs_exist_ok=True)
