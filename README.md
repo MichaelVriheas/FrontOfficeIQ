@@ -26,6 +26,10 @@ The `frontofficeiq` Worker serves the static build in `public`. Its Git integrat
 - The site uses user-supplied financial inputs and keeps cash payroll, CBT payroll and estimated tax distinct.
 - The source data builds locally from a pinned CSV release and is deployed as indexed static assets.
 
-Michael's original three-part problem statement appears at the top of the public home page. The “Did it work?” section is reserved for his own account of real use and changes made after feedback.
+Michael's original three-part problem statement appears at the top of the public home page. The public home page includes direct links to the workspace tools and a “Did it work?” section documenting controlled development checks and Michael's confirmed presentation fix. Classmate feedback and Michael's own research-use reflection remain to be documented.
 
 See the [audit](AUDIT.md), [product scope](PRODUCT.md), [architecture](ARCHITECTURE.md), [design](DESIGN_SYSTEM.md), [database](DATABASE.md), [data sources](DATA_SOURCES.md), [methodology](METHODOLOGY.md), [rules](MLB_RULES.md), [security](SECURITY.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [testing](TESTING.md).
+
+## Final presentation
+
+[Presentation](https://frontofficeiq.michaelvriheas.workers.dev/presentation/#home) · [Live workspace](https://frontofficeiq.michaelvriheas.workers.dev/workspace/).

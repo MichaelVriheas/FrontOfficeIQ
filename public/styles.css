@@ -257,3 +257,6 @@ form input, form select { width: 100%; min-width: 0; font-weight: 400; }
 .access .button { text-decoration: none; width: fit-content; margin-bottom: 8px; }
 .solution-source { font-size: 13px; color: var(--muted); }
 @media (max-width: 650px) { .solution-main { align-items: flex-start; flex-direction: column; } }
+
+/* Course project tool directory and testing evidence */
+.tool-directory{padding:24px 0;border-top:1px solid var(--rule)}.tool-directory h2{margin:0 0 6px;font-size:26px;letter-spacing:-.035em}.tool-directory>p{color:var(--muted);margin:0 0 15px}.tool-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}.tool-directory-card{display:flex;flex-direction:column;gap:6px;padding:15px;border:1px solid var(--rule);border-radius:9px;text-decoration:none;color:var(--ink);background:#fff}.tool-directory-card strong{display:flex;justify-content:space-between;gap:8px}.tool-directory-card>span{color:var(--muted);font-size:13px}.tool-directory-card:hover,.tool-directory-card:focus-visible{border-color:#257554;background:#f3f8f3}.final-testing{display:block;max-width:85ch}.final-testing h3{font-size:16px;margin:18px 0 6px}.final-testing p,.final-testing li{font-size:14px;line-height:1.6}.final-testing ul{padding-left:22px;color:var(--muted)}
