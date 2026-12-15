@@ -38,3 +38,19 @@ test('version 1 backups validate atomically, skip conflicts, and restore on expl
   assert.equal(restoreWorkspace(backup, true).get('preferences').payload.theme, 'dark');
   assert.equal(loadWorkspace().get('preferences').payload.theme, 'dark');
 });
+
+test('named watchlists and active selection restore alongside the original list', async () => {
+  const { parseWorkspaceBackup, restoreWorkspace } = await import('../public/workspace/storage.mjs');
+  clearWorkspace();
+  const id = crypto.randomUUID();
+  saveWorkspaceEntry('watchlist', 'watchlist', { players: ['judgeaa01'] }, 0);
+  saveWorkspaceEntry(id, 'watchlist', { name: 'Target hitters', players: ['ruthba01'] }, 0);
+  saveWorkspaceEntry('preferences', 'preferences', { theme: 'light', watchlist: id }, 0);
+  const text = JSON.stringify({ version: 1, entries: [...loadWorkspace().values()] });
+  const backup = parseWorkspaceBackup(text, [2026]);
+  const restored = restoreWorkspace(backup, true);
+  assert.deepEqual(restored.get('watchlist').payload.players, ['judgeaa01']);
+  assert.deepEqual(restored.get(id).payload, { name: 'Target hitters', players: ['ruthba01'] });
+  assert.equal(restored.get('preferences').payload.watchlist, id);
+  assert.throws(() => saveWorkspaceEntry(id, 'watchlist', { name: '', players: [] }, restored.get(id).revision), /Check the fields/);
+});
