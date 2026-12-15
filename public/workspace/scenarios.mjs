@@ -1,6 +1,6 @@
 import { payrollPanel } from './financial-reference.mjs';
 import { analyzeLineup, contractEstimate, LINEUP_POSITIONS, TAX_THRESHOLDS, taxEstimate, transactionStatus } from './analysis.mjs';
-import { barChart, compactMoney, clubMark, button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
+import { clubAbbr, clubAbbrList, barChart, compactMoney, clubMark, button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
 import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const EMPTY_ROW = () => ({ id: '', position: '' });
@@ -67,7 +67,7 @@ export function scenarioView(season, team, s, entry) {
     const player = season.players.find(p => p.id === d.player)?.name;
     const count = (d.tradeOut?.length ?? 0) + (d.tradeIn?.length ?? 0);
     return [h(MOVE_TYPES.find(([key]) => key === d.kind)?.[1]), h(d.label || player || (count ? count + ' players' : missing)),
-      h(d.from && d.to ? d.from + ' → ' + d.to : d.from || d.to || missing),
+      h(d.from && d.to ? clubAbbr(d.from) + ' → ' + clubAbbr(d.to) : clubAbbr(d.from || d.to || missing)),
       '<span class="pill warning">' + h(result.status) + '</span>',
       [button('show-draft', 'Details', i) + button('remove-draft', 'Remove', i), 'actions']];
   });
