@@ -1,11 +1,11 @@
 import {setSavantIds} from './savant.mjs';
-import { installFinancialDataset, financialSettings, tradeFinancialSummary, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
+import { reportedPayroll, payrollNote, installFinancialDataset, financialSettings, tradeFinancialSummary, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
 import { compareScenarios, draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView, tradeParticipants } from './scenarios.mjs';
 import { resources } from './resources.mjs';
-import { button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
+import { barChart, compactMoney, clubMark, button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
 import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -23,6 +23,7 @@ let index, season, team, seasonRequest, profileRequest, toastTimer;
 let view = 'overview', entries = new Map(), compare = [], compareRole = 'bat', compareEntry;
 let model = defaultModel('bat'), modelEntry, ranks = null;
 let activeProfile, activeScenario, pendingBackup;
+let profileTab='overview', profileYear=null;
 let periodRows = [], periodRole = 'bat', periodQuery = '';
 const dialog = $('#dialog');
 const content = $('#view');
@@ -47,7 +48,8 @@ function toast(message) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 5400);
 }
 
-function openDialog(title, body) {
+function openDialog(title, body, mode='') {
+  dialog.className=mode;
   $('#dialog-title').textContent = title;
   $('#dialog-body').innerHTML = body;
   if (!dialog.open) dialog.showModal();
@@ -57,6 +59,7 @@ function openDialog(title, body) {
 function closeDialog() {
   activeProfile = null;
   profileRequest = null;
+  profileTab='overview';profileYear=null;
   dialog.close();
 }
 dialog.addEventListener('close', () => { activeProfile = null; profileRequest = null; pendingBackup = null; });
@@ -132,28 +135,22 @@ function updateDatabase() {
 }
 
 function dashboard() {
-  const recent = [...entries.values()].filter(e => e.kind === 'scenario').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
-  const watched = watchlist().slice(0, 6);
-  const leaders = [...season.teams].filter(t => (t.w ?? 0) + (t.l ?? 0) > 0)
-    .sort((a, b) => b.w / (b.w + b.l) - a.w / (a.w + a.l)).slice(0, 6);
-  return heading('Workspace overview', 'Research players, compare organizations and plan roster decisions from a single workspace.',
-    '<button data-view="clubs" type="button">Explore franchises</button><button data-view="players" type="button" class="primary">Research players</button>') +
-    metrics([['Selected season', season.year], ['Clubs in season', n(season.teams.length)],
-      ['Players in season', n(season.players.length)], ['Saved scenarios', n([...entries.values()].filter(e => e.kind === 'scenario').length)]]) +
-    '<div class="grid">' +
-    '<section class="panel"><h2>Saved scenarios</h2>' + (recent.length ?
-      '<ul class="rows">' + recent.map(e => '<li><span>' + h(e.payload.name) + '<small>' + h(e.payload.team) +
-        ' · ' + e.payload.season + '</small></span>' + button('open-entry', 'Open', e.id) + '</li>').join('') + '</ul>' :
-      '<p class="empty">Start a club scenario to save lineup and payroll research here.</p>') +
-    '<div class="actions">' + button('new-scenario', 'Start ' + team.name + ' scenario') + '</div></section>' +
-    '<section class="panel"><h2>' + h(watchlistName()) + '</h2>' + (watched.length ?
-      '<ul class="rows">' + watched.map(id => '<li><span>' + playerButton({ id, name: byName(id) }) + '</span></li>').join('') + '</ul>' :
-      '<p class="empty">Watch players from the database or their career profiles.</p>') +
-    '<button type="button" data-view="saved">Open saved work</button></section>' +
-    '<section class="panel"><h2>' + season.year + ' · Winning percentage</h2><ul class="rows">' +
-    leaders.map(club => '<li><span>' + button('open-club', club.name, club.id, 'text') + '</span><span class="numeric">' +
-      n(club.w) + '–' + n(club.l) + ' · ' + (club.w / (club.w + club.l)).toFixed(3).replace(/^0/, '') + '</span></li>').join('') +
-    '</ul></section></div>';
+  const recent=[...entries.values()].filter(e=>e.kind==='scenario').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,4);
+  const watched=watchlist().slice(0,6);
+  const leaders=[...season.teams].filter(t=>Number.isFinite(t.w)&&Number.isFinite(t.l)&&t.w+t.l>0).sort((a,b)=>b.w/(b.w+b.l)-a.w/(a.w+a.l)).slice(0,6);
+  const payrolls=season.teams.map(t=>({team:t,value:reportedPayroll(t,season.year)?.amount})).filter(r=>Number.isFinite(r.value)).sort((a,b)=>b.value-a.value).slice(0,6);
+  const topHitters=season.players.filter(p=>Number.isFinite(p.bat?.hr)&&p.bat.pa>0).sort((a,b)=>b.bat.hr-a.bat.hr).slice(0,5);
+  const topPitchers=season.players.filter(p=>Number.isFinite(p.pitch?.so)&&p.pitch.ipouts>0).sort((a,b)=>b.pitch.so-a.pitch.so).slice(0,5);
+  const quick=[['players','01','Player research','Search and compare performance'],['clubs','02','Franchise explorer','Explore club records and payroll'],['valuation','03','Valuation lab','Build your own ranking model'],['scenario','04','Lineup and moves','Draft roster decisions']];
+  return '<section class="dashboard-intro"><span class="eyebrow-ui">FrontOfficeIQ / Research workspace</span>'+heading('Baseball operations dashboard','Research, evaluate and construct · '+season.year+' regular season','<button data-view="players" type="button" class="primary">Research players</button><button data-view="clubs" type="button">Explore franchises</button>')+'</section>'+
+    metrics([['Selected season',season.year],['Clubs in season',n(season.teams.length)],['Players in season',n(season.players.length)],['Historical seasons',n(index.seasons.length)],['Selectable metrics',n(BAT_METRICS.length+PITCH_METRICS.length)]])+
+    '<div class="quick-grid">'+quick.map(([v,i,t,d])=>'<button class="quick-card" type="button" data-view="'+v+'"><span class="eyebrow-ui">'+i+' / TOOL</span><strong>'+h(t)+'</strong><small>'+h(d)+'</small></button>').join('')+'</div>'+
+    '<div class="grid"><section class="panel"><h2>League standings</h2>'+barChart('Winning percentage · top six',leaders.map(t=>({label:t.name,labelHtml:button('open-club',t.name,t.id,'text'),value:t.w/(t.w+t.l)})),v=>v.toFixed(3).replace(/^0/,''),'Selected season · ranked by recorded wins and losses.')+'</section>'+
+    '<section class="panel"><h2>League payroll comparison</h2>'+barChart('Published payroll · top six',payrolls.map(r=>({label:r.team.name,labelHtml:button('open-club',r.team.name,r.team.id,'text'),value:r.value})),compactMoney,'Reported payroll only; not CBT or remaining contractual commitments.')+payrollNote(season.year)+'</section></div>'+
+    '<div class="grid"><section class="panel"><h2>Home run leaders</h2>'+barChart('Recorded home runs',topHitters.map(p=>({label:p.name,labelHtml:playerButton(p),value:p.bat.hr})))+'</section>'+
+    '<section class="panel"><h2>Strikeout leaders</h2>'+barChart('Recorded pitching strikeouts',topPitchers.map(p=>({label:p.name,labelHtml:playerButton(p),value:p.pitch.so})))+'</section></div>'+
+    '<div class="grid"><section class="panel"><h2>Saved scenarios</h2>'+(recent.length?'<ul class="rows">'+recent.map(e=>'<li><span>'+h(e.payload.name)+'<small>'+h(e.payload.team)+' · '+e.payload.season+'</small></span>'+button('open-entry','Open',e.id)+'</li>').join('')+'</ul>':'<p class="empty">Start a club scenario to save lineup and payroll research here.</p>')+
+    '<div class="actions">'+button('new-scenario','Start '+team.name+' scenario')+'</div></section><section class="panel"><h2>'+h(watchlistName())+'</h2>'+(watched.length?'<ul class="rows">'+watched.map(id=>'<li><span>'+playerButton({id,name:byName(id)})+'</span></li>').join('')+'</ul>':'<p class="empty">Watch players from the database or career profiles.</p>')+'<button data-view="saved" type="button">Open saved work</button></section></div>';
 }
 
 function savedView() {
@@ -238,23 +235,36 @@ async function toggleWatch(id) {
   if (!watched && list.length >= 150) { toast('Your watchlist is full. Remove a player before adding another.'); return; }
   const current = activeWatchlist();
   await save('watchlist', { ...current?.payload, players: watched ? list.filter(p => p !== id) : [...list, id] }, current, current?.id ?? 'watchlist');
-  if (activeProfile && dialog.open) $('#dialog-body').innerHTML = playerProfile(activeProfile, season.year, !watched);
+  if (activeProfile && dialog.open) renderActiveProfile();
   if (view === 'players') updateDatabase();
   if (view === 'saved' || view === 'overview') render();
   toast((watched ? 'Removed from ' : 'Added to ') + watchlistName() + '.');
 }
 
+function renderActiveProfile(){
+  if(!activeProfile)return;
+  $('#dialog-body').innerHTML=playerProfile(activeProfile,profileYear??season.year,watchlist().includes(activeProfile.id),profileTab);
+}
+function switchProfileTab(value){
+  if(!activeProfile||!['overview','analytics','contract','defense','career'].includes(value))return;
+  profileTab=value;
+  for(const el of dialog.querySelectorAll('[data-profile-tab]'))el.setAttribute('aria-pressed',String(el.dataset.profileTab===value));
+  for(const el of dialog.querySelectorAll('[data-profile-panel]'))el.hidden=el.dataset.profilePanel!==value;
+  dialog.querySelector('[data-profile-tab="'+value+'"]')?.focus();
+}
 async function openProfile(id) {
   const token = Symbol();
   profileRequest = token;
-  openDialog(byName(id), '<p role="status">Loading career records…</p>');
+  activeProfile=null;profileTab='overview';profileYear=season.year;
+  openDialog(byName(id), '<p role="status">Loading career records…</p>','profile-dialog');
   try {
     const career = (await data('career/' + id.slice(0, 2)))[id];
     if (!career) throw new Error('This player profile is unavailable.');
     if (profileRequest !== token || !dialog.open) return;
     activeProfile = career;
     $('#dialog-title').textContent = career.name;
-    $('#dialog-body').innerHTML = playerProfile(career, season.year, watchlist().includes(id));
+    profileYear=career.seasons.find(s=>s.year===profileYear)?.year??career.seasons.at(-1).year;
+    renderActiveProfile();
   } catch (error) {
     if (profileRequest === token && dialog.open) $('#dialog-body').innerHTML = '<p>' + h(error.message) + '</p>';
   }
@@ -277,7 +287,7 @@ function toggleCompare(id) {
 function globalSearch() {
   activeProfile = null;
   openDialog('Search players and clubs',
-    '<label>Player or franchise<input id="global-query" type="search" placeholder="Search all covered seasons"></label><div id="global-results" aria-live="polite"></div>');
+    '<label>Player or franchise<input id="global-query" type="search" placeholder="Search all covered seasons"></label><div id="global-results" aria-live="polite"><p class="empty">Search by name, club or player ID. Press Escape to close.</p></div>','dialog-search');
   $('#global-query').focus();
 }
 
@@ -288,10 +298,9 @@ function renderSearch(text) {
     .sort((a, b) => Number(!fold(a[1]).startsWith(q)) - Number(!fold(b[1]).startsWith(q)) || b[3] - a[3]).slice(0, 8);
   const teams = index.franchises.filter(t => fold(t.name).includes(q) || fold(t.id) === q).slice(0, 5);
   $('#global-results').innerHTML = hits.length || teams.length ?
-    '<ul class="rows">' + [...teams.map(t => '<li><span>' + button('franchise-current', t.name, t.id, 'text') +
-      '<small>Franchise</small></span></li>'),
-    ...hits.map(([id, name, first, last]) => '<li><span>' + playerButton({ id, name }) +
-      '<small>' + first + '–' + last + '</small></span></li>')].join('') + '</ul>' : '<p class="empty">No matching players or clubs.</p>';
+    (teams.length?'<section class="search-results-group"><h3>Franchises</h3><ul class="rows">'+teams.map(t=>'<li>'+clubMark(t.id)+'<span>'+button('franchise-current',t.name,t.id,'text')+'</span></li>').join('')+'</ul></section>':'')+
+    (hits.length?'<section class="search-results-group"><h3>Players</h3><ul class="rows">'+hits.map(([id,name,first,last])=>'<li><span>'+playerButton({id,name})+'<small>'+first+'–'+last+'</small></span></li>').join('')+'</ul></section>':'') :
+    '<p class="empty">No matching players or clubs.</p>';
 }
 
 async function openEntry(id) {
@@ -338,7 +347,7 @@ async function saveScenario(copy) {
 function openDraft(initial) {
   const current = currentScenario();
   if (current.payload.drafts.length >= 12) { toast('This scenario has reached its transaction draft limit.'); return; }
-  openDialog('Draft a transaction', draftForm(season, team, initial));
+  openDialog('Draft a transaction', draftForm(season, team, initial),'wide-dialog');
   updateTradeParticipants($('#draft-form'));
 }
 
@@ -404,6 +413,7 @@ function updatePlayerFilters(form) {
 const actions = {
   'global-search': globalSearch,
   'close-dialog': closeDialog,
+  'profile-tab': switchProfileTab,
   profile: openProfile,
   'open-club': id => { selectTeam(id); open('club'); },
   'franchise-current': async id => { if (await selectSeason(index.seasons.at(-1), id)) open('club'); },
@@ -417,10 +427,10 @@ const actions = {
     const d = currentScenario().payload.drafts[Number(value)];
     const result = transactionStatus(d);
     const sides = [[d.from, d.tradeOut], [d.to, d.tradeIn]].filter(([, players]) => players?.length)
-      .map(([club, players]) => '<p><strong>' + h(seasonTeam(club)?.name ?? club) + '</strong></p><ul>' +
-        players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul>').join('');
+      .map(([club, players]) => '<section class="trade-side"><h3>'+clubMark(club)+' '+h(seasonTeam(club)?.name ?? club)+'</h3><ul>' +
+        players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul></section>').join('');
     openDialog(d.label || (d.player ? byName(d.player) : 'Transaction draft'), '<p><strong>' + h(result.status) +
-      '</strong> · ' + h(result.reason) + '</p>' + sides + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>');
+      '</strong> · ' + h(result.reason) + '</p>' + (sides?'<div class="trade-sides">'+sides+'</div>':'') + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>','wide-dialog');
   },
   'remove-draft': value => { currentScenario().payload.drafts.splice(Number(value), 1); render(); },
   'profile-acquisition': id => { open('scenario'); openDraft({ player: season.players.some(p => p.id === id) ? id : '', label: byName(id), kind: 'trade', from: '', to: team.id }); },
@@ -688,6 +698,8 @@ document.addEventListener('input', event => {
   if (target.id === 'compare-search') $('#compare-hits').innerHTML = comparisonHits(season, target.value, compare);
   if (target.form?.id === 'player-filters' && target.name === 'query') updatePlayerFilters(target.form);
   if (target.id === 'scenario-name') currentScenario().payload.name = target.value;
+  if(target.dataset.weightSlider){const field=target.form.elements.namedItem(target.dataset.weightSlider);if(field)field.value=target.value;}
+  if(target.dataset.weightNumber){const slider=target.form.querySelector('[data-weight-slider="'+target.dataset.weightNumber+'"]');if(slider)slider.value=target.value;}
   if (target.form?.id === 'model-form' && $('#rank-status')) $('#rank-status').textContent = 'Run the model to refresh the rankings.';
   if (target.form?.id === 'draft-form') updateDraftStatus(target.form);
 });
@@ -695,6 +707,7 @@ document.addEventListener('input', event => {
 document.addEventListener('change', async event => {
   const t = event.target;
   try {
+    if(t.id==='profile-season'&&activeProfile){profileYear=Number(t.value);renderActiveProfile();$('#profile-season')?.focus();}
     if (t.id === 'season-select') {
       try { await selectSeason(Number(t.value)); } catch (error) { t.value = season.year; throw error; }
     }
