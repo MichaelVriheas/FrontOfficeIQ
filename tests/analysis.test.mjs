@@ -52,3 +52,54 @@ test('entry validation rejects unknown fields that affect formulas and duplicate
   entry.payload.weights.unknown = 10;
   assert.equal(validEntry(id, entry), false);
 });
+
+test('blank inputs stay unknown and historical scenario dates never calculate a modern tax', async () => {
+  const { newScenario, financeReport } = await import('../public/workspace/scenarios.mjs');
+  const team = { id: 'NYA', name: 'Yankees', salary: null };
+  const old = newScenario(1927, team);
+  assert.equal(old.finance.taxYear, null);
+  assert.deepEqual(old.finance.contract, [{ salary: null, war: null }]);
+  assert.equal(validEntry(crypto.randomUUID(), { kind: 'scenario', revision: 1, payload: old }), true);
+  const legacy = { ...old.finance, taxYear: 2022, taxPayroll: 300e6, repeat: 1 };
+  const historicalReport = financeReport(legacy, team, old.season);
+  assert.match(historicalReport, /outside the calculator/);
+  assert.doesNotMatch(historicalReport, /CBT threshold|Modeled guaranteed cash \$0/);
+  assert.equal(contractEstimate([{ salary: null, war: 0 }], 9e6, 0), null);
+  assert.equal(contractEstimate([{ salary: 0, war: 0 }], 9e6, null), null);
+  assert.equal(contractEstimate([{ salary: 0, war: 0 }], 9e6, 0).guarantee, 0);
+  assert.equal(taxEstimate(2026, 284e6, 1).draftPenalty, false);
+  assert.equal(taxEstimate(2026, 284e6 + 1, 1).draftPenalty, true);
+});
+
+test('club filters rank the selected stint and a two-way player is visible in both roles', async () => {
+  const { selectPlayers, defaults, playerProfile } = await import('../public/workspace/research.mjs');
+  const player = { id: 'otest001', name: 'Test Two Way', birthYear: 1994, clubs: { NYA: ['DH', 'P'], BOS: ['DH'] },
+    positions: ['DH', 'P'], salary: {}, bat: { pa: 400, hr: 45 }, pitch: { ipouts: 200, era: 2.2 },
+    splits: { NYA: { bat: { pa: 40, hr: 5 }, pitch: { ipouts: 200, era: 2.2 } },
+      BOS: { bat: { pa: 360, hr: 40 }, pitch: null } } };
+  const s = { year: 2026, players: [player] };
+  assert.equal(selectPlayers(s, { ...defaults(), team: 'NYA', minimum: 50 }).length, 0);
+  assert.equal(selectPlayers(s, { ...defaults(), team: 'BOS', minimum: 50 }).length, 1);
+  assert.equal(selectPlayers(s, { ...defaults(), team: 'BOS', role: 'pitch' }).length, 0);
+  assert.equal(selectPlayers(s, { ...defaults(), team: 'NYA', role: 'pitch' }).length, 1);
+  const profile = playerProfile({ ...player, seasons: [{ ...player, year: 2026 }] }, 2026, false);
+  assert.match(profile, /2026 club splits/);
+  assert.match(profile, /<dt>OPS<\/dt>/);
+  assert.match(profile, /<dt>FIP<\/dt>/);
+});
+
+test('career rates use pooled denominators and skip seasons without the selected role', async () => {
+  const { summarizePeriod } = await import('../public/workspace/analysis.mjs');
+  const career = { seasons: [
+    { year: 2024, clubs: { NYA: [] }, bat: { h: 4, ab: 10, '2b': 0, '3b': 0, hr: 0, bb: 0, sf: 0, hbp: 0, pa: 10 }, pitch: null },
+    { year: 2025, clubs: { BOS: [] }, bat: { h: 18, ab: 90, '2b': 0, '3b': 0, hr: 0, bb: 0, sf: 0, hbp: 0, pa: 90 }, pitch: null },
+    { year: 2026, clubs: { BOS: [] }, bat: null, pitch: { ipouts: 30, er: 3, bb: 0, h: 5, fip: 2.8 } },
+  ] };
+  const bat = summarizePeriod(career, 'bat', 2024, 2026);
+  assert.equal(bat.stats.avg, .22);
+  assert.equal(bat.stats.ops, .44);
+  assert.deepEqual(bat.years, [2024, 2025]);
+  assert.deepEqual(bat.clubs, ['NYA', 'BOS']);
+  assert.equal(summarizePeriod(career, 'pitch', 2024, 2026).stats.era, 2.7);
+  assert.equal(summarizePeriod(career, 'pitch', 2024, 2025).stats.era, null);
+});

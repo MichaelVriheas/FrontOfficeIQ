@@ -23,3 +23,18 @@ test('browser saves restore independent entries and reject stale revisions', () 
   clearWorkspace();
   assert.equal(loadWorkspace().size, 0);
 });
+
+test('version 1 backups validate atomically, skip conflicts, and restore on explicit replacement', async () => {
+  const { parseWorkspaceBackup, restoreWorkspace } = await import('../public/workspace/storage.mjs');
+  clearWorkspace();
+  saveWorkspaceEntry('preferences', 'preferences', { theme: 'light' }, 0);
+  const entry = { id: 'preferences', kind: 'preferences', payload: { theme: 'dark' }, revision: 3, updatedAt: '2026-12-14T00:00:00.000Z' };
+  const parse = entries => parseWorkspaceBackup(JSON.stringify({ version: 1, entries }), [2026]);
+  assert.throws(() => parse([entry, entry]), /duplicate entry IDs/);
+  assert.throws(() => parse([{ ...entry, payload: { theme: 'invalid' } }]), /invalid or unsupported/);
+  assert.equal(loadWorkspace().get('preferences').payload.theme, 'light');
+  const backup = parse([entry]);
+  assert.equal(restoreWorkspace(backup).get('preferences').payload.theme, 'light');
+  assert.equal(restoreWorkspace(backup, true).get('preferences').payload.theme, 'dark');
+  assert.equal(loadWorkspace().get('preferences').payload.theme, 'dark');
+});
