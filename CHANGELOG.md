@@ -1,5 +1,10 @@
 # Changelog
 
+## Baseball Savant links only
+
+- Removed Statcast CSV import, tracking data overlays, percentile panels and metric options. Kept the MLBAM crosswalk and direct player profile links, with a search fallback for unmatched modern players. Existing non-Statcast analytics and financial tools unchanged. Older saved comparisons/models drop retired Statcast fields; if no usable weights remain, OPS or ERA is the fallback. Older imported CSV data is ignored.
+
+
 ## Statcast integration
 
 - Added optional MLBAM ID crosswalk, local Savant leaderboard CSV import with validation, source-separated player profile analytics and pitch arsenal tables, and single-season Statcast metrics in database, comparison and valuation tools. No public data snapshot bundled.

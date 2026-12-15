@@ -22,6 +22,6 @@ Historical test-account checks covered account redirects, D1 session isolation, 
 
 `tests/salary-matching.test.mjs` covers conservative club/name matching, duplicate rejection, CSV count checks, dollar conversion and future contracts with distinct signing clubs. Targeted V8 fixture checks and application-module syntax checks were performed, not a complete npm or browser run. The build must verify actual matched counts and report any unavailable optional 2019/2024 educational CSV downloads. No claim of full modern salary coverage.
 
-## Statcast import
+## Baseball Savant profile links
 
-`tests/savant.test.mjs` covers exact ID matches, year and range checks, percentage conversion, duplicate rejection, local storage, source precedence, pitch-level records and role-aware metric direction. Targeted V8 fixtures were run in development; the full Python/Node production build, real Savant CSV import, Chadwick download and deployed browser tests remain unverified. The crosswalk fails closed on missing data; published Statcast data is not bundled.
+Targeted checks verify mapped direct URLs, unmatched search fallback, historical profiles without Statcast coverage, removal of tracking columns, and migration of saved comparisons and models. Production crosswalk and browser deployment not independently verified.

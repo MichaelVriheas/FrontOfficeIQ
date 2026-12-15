@@ -1,4 +1,4 @@
-import {savantPanel} from './savant.mjs';
+import {savantProfileLink} from './savant.mjs';
 import { payrollText, payrollNote, payrollPanel, playerSalaryPanel } from './financial-reference.mjs';
 import { BAT_METRICS, LINEUP_POSITIONS, MODEL_METRICS, PITCH_METRICS, scorePlayers } from './analysis.mjs';
 import { button, csvCell, download, fold, h, heading, metrics, missing, n, option, playerButton, stat, table, usd } from './ui.mjs';
@@ -29,8 +29,7 @@ function positionOptions(selected) {
 function clubSample(player, role, club) {
   if (!club) return player[role];
   if (!Object.hasOwn(player.clubs, club)) return null;
-  const s=player.splits ? player.splits[club]?.[role] : player[role];
-  return s?Object.fromEntries(Object.entries(s).filter(([k])=>!k.startsWith('sc_'))):s;
+  return player.splits ? player.splits[club]?.[role] : player[role];
 }
 
 export function sourceCredit(season) {
@@ -43,7 +42,7 @@ export function sourceCredit(season) {
 
 export function databaseView(season, filters) {
   const fields = getMetrics(filters.role);
-  return heading('Player database', season.year + ' regular season · Select a club for its stint totals. All clubs shows combined season totals. Statcast columns use imported observations (local overrides published); available only in all-club view.',
+  return heading('Player database', season.year + ' regular season · Select a club for its stint totals. All clubs shows combined season totals.',
     button('export-players', 'Export filtered CSV')) +
     '<section class="panel"><form id="player-filters" class="toolbar"><label class="search-field">Find a player<input type="search" name="query" value="' + h(filters.query) + '"></label>' +
     '<label>Club<select name="team">' + option('', 'All clubs', filters.team) + [...season.teams].sort((a, b) => a.name.localeCompare(b.name))
@@ -118,7 +117,6 @@ export function exportPlayers(season, filters) {
     ...visible.map(([key, , type]) => type === 'innings' && Number.isFinite(clubSample(p, filters.role, filters.team)[key]) ?
       stat(clubSample(p, filters.role, filters.team)[key], type) : clubSample(p, filters.role, filters.team)[key])]);
   const credit = sourceCredit(season);
-  if(visible.some(([key])=>key.startsWith('sc_')))credit.push('Statcast columns: Baseball Savant leaderboard imports, local values take precedence; user-supplied and not independently verified. Combined season only.', 'https://baseballsavant.mlb.com/');
   download('frontofficeiq-' + season.year + '-' + filters.role + '.csv', [headers, ...rows, [], credit].map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -138,7 +136,7 @@ export function comparisonView(season, ids, role, columns) {
   const chooser = '<div class="toolbar"><label class="search-field">Find a player for comparison<input id="compare-search" type="search" placeholder="Type a name"></label>' +
     '<label>Metric group<select id="comparison-role">' + roleOptions(role) + '</select></label></div>' +
     '<div id="compare-hits" aria-live="polite"></div>';
-  return heading('Player comparison', season.year + ' regular season · Select up to four players for a side-by-side comparison. Statcast uses imported observations; local values take precedence.',
+  return heading('Player comparison', season.year + ' regular season · Select up to four players for a side-by-side comparison.',
     button('period-comparison', 'Compare careers or periods') +
     (players.length >= 2 ? button('save-comparison', 'Save comparison', '', 'primary') : '')) +
     '<section class="panel">' + chooser + '<div class="pills">' + chips + '</div>' +
@@ -159,7 +157,7 @@ export function comparisonHits(season, input, picked) {
 
 
 function profileAnalytics(career,active,isBat){
- const groups=[['bat','Batting analytics',BAT_METRICS.filter(f=>!f[0].startsWith('sc_'))],['pitch','Pitching analytics',PITCH_METRICS.filter(f=>!f[0].startsWith('sc_'))]];
+ const groups=[['bat','Batting analytics',BAT_METRICS],['pitch','Pitching analytics',PITCH_METRICS]];
  const blocks=groups.filter(([role])=>role==='bat'?isBat:!!active.pitch).map(([role,title,fields])=>{
    const sample=active[role]??{};
    const headline=(role==='bat'?['jb_war','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','babip','bb_rate','k_rate','sb_rate']:['jb_war','era','fip','whip','k9','bb9','hr9','k_rate','bb_rate','kbb_rate','k_bb','era_index','fip_index']);
@@ -172,9 +170,8 @@ function profileAnalytics(career,active,isBat){
     '<details open><summary>Complete '+h(role==='bat'?'batting':'pitching')+' statistics</summary>'+table(title,['Metric','Value'],seasonRows)+'</details>'+
     '<details><summary>Advanced statistics by season</summary>'+table(title+' by season',['Year','Club',...careerFields.map(x=>x[1])],seasons.map(s=>[h(s.year),h(Object.keys(s.clubs).join(' / ')),...careerFields.map(([key,,unit])=>[stat(s[role]?.[key],unit),'numeric'])]))+'</details></section>';
  }).join('');
- const tracking='https://baseballsavant.mlb.com/';
  const fg='https://www.fangraphs.com/players';
- return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP and DRS are not yet available as validated data in this release. Statcast is supported separately via imported leaderboards. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
+ return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">Standalone fWAR and bWAR, 2026 WAR, park-adjusted OPS+, ERA+, wRC+, xFIP and DRS are not yet available as validated data in this release. Statcast metrics are available through the external player profile link. No estimates are substituted for these metrics. Historical JB WAR is Neil Paine’s blended estimate through 2025 when the optional dataset matches; it is distinct from fWAR and bWAR. <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Method and source</a>.</p><p><a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
 }
 
 export function playerProfile(career, year, watched) {
@@ -198,8 +195,8 @@ export function playerProfile(career, year, watched) {
     '<p>Born ' + h(career.birth ?? missing) + ' · Debut ' + h(career.debut ?? missing) + ' · Bats / throws ' + h(career.bats ?? missing) + ' / ' + h(career.throws ?? missing) + '</p>' +
     '<div class="form-actions">' + button('profile-compare', 'Compare in ' + active.year, career.id + '/' + active.year) +
     button('watch-player', watched ? 'Remove from watchlist' : 'Add to watchlist', career.id) +
-    button('profile-acquisition', 'Draft acquisition', career.id) + '</div>' +
-    metrics(profileMetrics) + playerSalaryPanel(career,active.year) + profileAnalytics(career,active,isBat) + savantPanel(career,active) +
+    button('profile-acquisition', 'Draft acquisition', career.id) + savantProfileLink(career) + '</div>' +
+    metrics(profileMetrics) + playerSalaryPanel(career,active.year) + profileAnalytics(career,active,isBat) +
     (splits.length ? '<details><summary>' + active.year + ' club splits</summary>' +
       table('Player club splits', ['Club', 'PA', 'HR', 'OPS', 'IP', 'ERA'], splits) + '</details>' : '') +
     (defense.length ? '<details><summary>' + active.year + ' defensive box scores</summary>' +
