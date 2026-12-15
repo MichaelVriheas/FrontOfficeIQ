@@ -25,3 +25,7 @@ Historical test-account checks covered account redirects, D1 session isolation, 
 ## Baseball Savant profile links
 
 Targeted checks verify mapped direct URLs, unmatched search fallback, historical profiles without Statcast coverage, removal of tracking columns, and migration of saved comparisons and models. Production crosswalk and browser deployment not independently verified.
+
+## Workspace UI 2.0
+
+`tests/ui-redesign.test.mjs` exercises chart gaps and negative/zero values, profile tabs and season selection markup, franchise cards, comparison cards, sliders, lineup and financial chart output. Fifteen targeted V8 rendering/validation checks and nine individual module syntax checks passed. Full Node test runner, production data build, browser/mobile checks and Cloudflare deployment not independently verified. The test fixtures use sample players; they do not constitute live player-stat verification.

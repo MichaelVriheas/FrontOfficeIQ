@@ -1,5 +1,10 @@
 # Changelog
 
+## Workspace UI 2.0
+
+- Refreshed dark/light design system, navigation, tables, dashboard and forms; added full-width tabbed player dossiers with season selection and real-data charts, franchise cards and leaders, comparison cards, weight sliders, lineup visualization, trade packages and financial charts. Existing local storage, data sources and validation logic remain unchanged.
+
+
 ## Baseball Savant links only
 
 - Removed Statcast CSV import, tracking data overlays, percentile panels and metric options. Kept the MLBAM crosswalk and direct player profile links, with a search fallback for unmatched modern players. Existing non-Statcast analytics and financial tools unchanged. Older saved comparisons/models drop retired Statcast fields; if no usable weights remain, OPS or ERA is the fallback. Older imported CSV data is ignored.

@@ -250,6 +250,7 @@ function switchProfileTab(value){
   profileTab=value;
   for(const el of dialog.querySelectorAll('[data-profile-tab]'))el.setAttribute('aria-pressed',String(el.dataset.profileTab===value));
   for(const el of dialog.querySelectorAll('[data-profile-panel]'))el.hidden=el.dataset.profilePanel!==value;
+  dialog.querySelector('[data-profile-tab="'+value+'"]')?.focus();
 }
 async function openProfile(id) {
   const token = Symbol();
