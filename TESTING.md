@@ -1,11 +1,17 @@
 # Testing
 
-`npm test` exercises CBT boundary and repeat-payor calculations, contract cash and WAR edge cases, valuation ties and missing inputs, lineup conflicts, fail-closed transactions and entry validation. Local Cloudflare API checks covered the signed-out landing, authentication redirects, gated data, two isolated account sessions, stale writes, data export and deletion. The checks used fixture sessions in an isolated database.
+## Current public workspace
 
-A local Chromium run searched 2025 and 1927, opened a career profile, saved and reopened a comparison, ranked players, recalculated payroll assumptions, saved a transaction draft across reload and checked narrow-screen overflow. The browser run used test accounts and caught a focus-change defect in filtered player rows that was corrected and retested.
+Run `npm test` for automated coverage of CBT rates and boundaries, explicit zero and negative WAR, missing contract inputs, lineup conflicts, incomplete transactions, valuation ties and incomplete inputs, period aggregation, and workspace backup validation and merge behavior.
 
-The SABR build verified 155 season files, 21,227 distinct player IDs and 30 latest-season clubs. Representative checks matched Aaron Judge's 2025 53 HR and .331 AVG, Tarik Skubal's 2025 241 SO and 2.21 ERA, and Babe Ruth's 1927 60 HR.
+Run `npm run data` to build the pinned archives. Checks include 156 regular-season files, 30 clubs in 2026, 2,429 recorded 2026 games, representative MLB standings, traded-player stint totals, historical home run records and a 2026 two-way player.
 
-The public workspace uses local browser storage. Historical API checks apply to the previous account-based release. Actual user feedback is separate from developer verification. Michael's own observations belong in the public “Did it work?” section after a tester uses the site.
+A fresh Chromium context exercised public navigation, 2026 and 1927 season selection, player filtering and sorting, club-specific CSV values and attribution, dated game appearances, FIP valuation, missing and explicit zero finance inputs, negative WAR, the Rule 4 flag, out-of-range historical CBT, and career and period comparisons. It checked narrow-screen horizontal overflow and captured uncaught application errors and failed baseball data requests.
 
-[MLB 2025 awards](https://www.mlb.com/awards/2025) · [MLB Yankees season home-run records](https://www.mlb.com/stats/new-york-yankees/home-runs/all-time-by-season)
+A separate browser context checked scenario reloads and comparison, backup download, malformed JSON rejection, merge, collision handling, confirmed replacement, and restoration across reloads. Browser checks used isolated test data. The live baseline check reproduced blank contract fields becoming zeros and historical CBT defaults before the fixes.
+
+## Previous release
+
+Historical test-account checks covered account redirects, D1 session isolation, stale writes, export and deletion. The current public build persists workspace entries in local storage. Michael's own course feedback remains in the public “Did it work?” section.
+
+[MLB 2026 standings](https://www.mlb.com/standings/2026) · [MLB 2025 awards](https://www.mlb.com/awards/2025) · [MLB Yankees season home run records](https://www.mlb.com/stats/new-york-yankees/home-runs/all-time-by-season)
