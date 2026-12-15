@@ -1,5 +1,11 @@
 # Changelog
 
+## Trade drafts and watchlists
+
+- Added two-club, multi-player trade packages to scenario drafts. Proposals remain unapplied until required evidence is available.
+- Added named watchlists and saved the active list in browser preferences. The existing list becomes the default.
+- Updated Wrangler and its locked build dependencies to address npm audit findings.
+
 ## Correctness and 2026 coverage
 
 - Added the attributed 2026 regular season, dated game participation, club-specific splits, FIP and additional recorded metrics.

@@ -11,6 +11,7 @@ const team = v => matches(v, /^[A-Z0-9]{2,4}$/);
 const season = v => integer(v, 1871, 2100);
 const name = v => string(v, 80, 1) && v.trim().length > 0;
 export const validId = v => matches(v, /^(watchlist|preferences|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/);
+export const TRADE_SIDE_LIMIT = 12;
 
 function players(v, max) {
   return Array.isArray(v) && v.length <= max && v.every(player) && new Set(v).size === v.length;
@@ -31,6 +32,7 @@ function draft(value) {
   return record(value) && (value.player === '' || player(value.player)) &&
     string(value.label, 80) && string(value.note, 1500) && (value.from === '' || team(value.from)) &&
     (value.to === '' || team(value.to)) &&
+    ['tradeOut', 'tradeIn'].every(key => value[key] === undefined || (value.kind === 'trade' && players(value[key], TRADE_SIDE_LIMIT))) &&
     ['trade', 'signing', 'release', 'assignment', 'extension', 'arbitration'].includes(value.kind);
 }
 
@@ -49,9 +51,11 @@ export function validEntry(id, value) {
   if (!validId(id) || !record(value) || !record(value.payload) || !integer(value.revision, 0, 2e9)) return false;
   const p = value.payload;
   if (id === 'watchlist') return value.kind === 'watchlist' && players(p.players, 150);
-  if (id === 'preferences') return value.kind === 'preferences' && ['light', 'dark'].includes(p.theme);
+  if (id === 'preferences') return value.kind === 'preferences' && ['light', 'dark'].includes(p.theme) &&
+    (p.watchlist === undefined || (validId(p.watchlist) && p.watchlist !== 'preferences'));
   if (!name(p.name)) return false;
   switch (value.kind) {
+    case 'watchlist': return players(p.players, 150);
     case 'comparison': return season(p.season) && players(p.players, 4) && p.players.length >= 2 && ['bat', 'pitch'].includes(p.role) &&
       Array.isArray(p.columns) && new Set(p.columns).size === p.columns.length &&
       p.columns.every(key => (p.role === 'bat' ? BAT_METRICS : PITCH_METRICS).some(metric => metric[0] === key));

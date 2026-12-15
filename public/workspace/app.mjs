@@ -1,9 +1,10 @@
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
-import { compareScenarios, draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView } from './scenarios.mjs';
+import { compareScenarios, draftForm, financeReport, financeView, lineupReport, newScenario, readFinance, scenarioView, tradeParticipants } from './scenarios.mjs';
 import { resources } from './resources.mjs';
 import { button, download, fold, h, heading, metrics, n, option, playerButton, stat, table, usd } from './ui.mjs';
+import { TRADE_SIDE_LIMIT } from './validation.mjs';
 
 const $ = selector => document.querySelector(selector);
 const views = new Set(['overview', 'saved', 'players', 'compare', 'valuation', 'clubs', 'club', 'scenario', 'finance', 'sources', 'settings']);
@@ -58,7 +59,13 @@ function closeDialog() {
 }
 dialog.addEventListener('close', () => { activeProfile = null; profileRequest = null; pendingBackup = null; });
 
-const watchlist = () => entries.get('watchlist')?.payload.players ?? [];
+function activeWatchlist() {
+  const selected = entries.get(entries.get('preferences')?.payload.watchlist);
+  return selected?.kind === 'watchlist' ? selected : entries.get('watchlist');
+}
+
+const watchlist = () => activeWatchlist()?.payload.players ?? [];
+const watchlistName = () => activeWatchlist()?.payload.name ?? 'Default watchlist';
 const byName = id => index.players.find(row => row[0] === id)?.[1] ?? id;
 const seasonTeam = id => season.teams.find(t => t.id === id);
 const workspaceKey = () => season.year + '/' + team.id;
@@ -137,7 +144,7 @@ function dashboard() {
         ' · ' + e.payload.season + '</small></span>' + button('open-entry', 'Open', e.id) + '</li>').join('') + '</ul>' :
       '<p class="empty">Start a club scenario to save lineup and payroll research here.</p>') +
     '<div class="actions">' + button('new-scenario', 'Start ' + team.name + ' scenario') + '</div></section>' +
-    '<section class="panel"><h2>Watchlist</h2>' + (watched.length ?
+    '<section class="panel"><h2>' + h(watchlistName()) + '</h2>' + (watched.length ?
       '<ul class="rows">' + watched.map(id => '<li><span>' + playerButton({ id, name: byName(id) }) + '</span></li>').join('') + '</ul>' :
       '<p class="empty">Watch players from the database or their career profiles.</p>') +
     '<button type="button" data-view="saved">Open saved work</button></section>' +
@@ -156,10 +163,17 @@ function savedView() {
         button('open-entry', 'Open', e.id) + button('delete-entry', 'Delete', e.id) + '</li>').join('') + '</ul>' :
         '<p class="empty">Nothing saved yet.</p>') + '</section>';
   };
+  const selectedList = activeWatchlist()?.id ?? 'watchlist';
+  const namedLists = [...entries.values()].filter(e => e.kind === 'watchlist' && e.id !== 'watchlist')
+    .sort((a, b) => a.payload.name.localeCompare(b.payload.name));
+  const listOptions = option('watchlist', 'Default watchlist', selectedList) + namedLists.map(e => option(e.id, e.payload.name, selectedList)).join('');
+  const watchlistControls = '<div class="toolbar"><label>Active watchlist<select id="active-watchlist">' + listOptions +
+    '</select></label>' + button('edit-watchlist', 'New watchlist') + (selectedList === 'watchlist' ? '' :
+    button('edit-watchlist', 'Rename watchlist', selectedList) + button('delete-entry', 'Delete watchlist', selectedList)) + '</div>';
   return heading('Saved work', 'Your work is saved in this browser.',
     [...entries.values()].filter(e => e.kind === 'scenario').length >= 2 ? button('compare-scenarios', 'Compare scenarios') : '') +
     '<div class="grid">' + group('scenario', 'Scenarios') + group('comparison', 'Comparisons') + group('model', 'Valuation models') + '</div>' +
-    '<section class="panel"><h2>Watchlist</h2>' + (watchlist().length ?
+    '<section class="panel"><h2>Watchlists</h2>' + watchlistControls + (watchlist().length ?
       '<ul class="rows">' + watchlist().map(id => '<li><span>' + playerButton({ id, name: byName(id) }) + '</span>' +
         button('watch-player', 'Remove', id) + '</li>').join('') + '</ul>' : '<p class="empty">No watched players yet.</p>') + '</section>';
 }
@@ -211,15 +225,21 @@ function save(kind, payload, existing, id = existing?.id ?? crypto.randomUUID())
   return result.entry;
 }
 
+function savePreferences(changes) {
+  const current = entries.get('preferences');
+  return save('preferences', { theme: 'dark', ...current?.payload, ...changes }, current, 'preferences');
+}
+
 async function toggleWatch(id) {
   const list = watchlist();
   const watched = list.includes(id);
   if (!watched && list.length >= 150) { toast('Your watchlist is full. Remove a player before adding another.'); return; }
-  await save('watchlist', { players: watched ? list.filter(p => p !== id) : [...list, id] }, entries.get('watchlist'), 'watchlist');
+  const current = activeWatchlist();
+  await save('watchlist', { ...current?.payload, players: watched ? list.filter(p => p !== id) : [...list, id] }, current, current?.id ?? 'watchlist');
   if (activeProfile && dialog.open) $('#dialog-body').innerHTML = playerProfile(activeProfile, season.year, !watched);
   if (view === 'players') updateDatabase();
   if (view === 'saved' || view === 'overview') render();
-  toast(watched ? 'Removed from watchlist.' : 'Added to watchlist.');
+  toast((watched ? 'Removed from ' : 'Added to ') + watchlistName() + '.');
 }
 
 async function openProfile(id) {
@@ -317,10 +337,24 @@ function openDraft(initial) {
   const current = currentScenario();
   if (current.payload.drafts.length >= 12) { toast('This scenario has reached its transaction draft limit.'); return; }
   openDialog('Draft a transaction', draftForm(season, team, initial));
-  updateDraftStatus($('#draft-form'));
+  updateTradeParticipants($('#draft-form'));
 }
 
-const draftInputs = form => Object.fromEntries(new FormData(form));
+function draftInputs(form) {
+  const fields = new FormData(form);
+  const { kind, player, from, to, label, note } = Object.fromEntries(fields);
+  const draft = { kind, player, from, to, label, note };
+  if (kind === 'trade') {
+    draft.tradeOut = fields.getAll('tradeOut');
+    draft.tradeIn = fields.getAll('tradeIn');
+  }
+  return draft;
+}
+
+function updateTradeParticipants(form) {
+  $('#trade-participants').innerHTML = tradeParticipants(season, draftInputs(form));
+  updateDraftStatus(form);
+}
 
 function updateDraftStatus(form) {
   const result = transactionStatus(draftInputs(form));
@@ -380,8 +414,11 @@ const actions = {
   'show-draft': value => {
     const d = currentScenario().payload.drafts[Number(value)];
     const result = transactionStatus(d);
+    const sides = [[d.from, d.tradeOut], [d.to, d.tradeIn]].filter(([, players]) => players?.length)
+      .map(([club, players]) => '<p><strong>' + h(seasonTeam(club)?.name ?? club) + '</strong></p><ul>' +
+        players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul>').join('');
     openDialog(d.label || (d.player ? byName(d.player) : 'Transaction draft'), '<p><strong>' + h(result.status) +
-      '</strong> · ' + h(result.reason) + '</p><p>' + h(d.note) + '</p>');
+      '</strong> · ' + h(result.reason) + '</p>' + sides + '<p>' + h(d.note) + '</p>');
   },
   'remove-draft': value => { currentScenario().payload.drafts.splice(Number(value), 1); render(); },
   'profile-acquisition': id => { open('scenario'); openDraft({ player: season.players.some(p => p.id === id) ? id : '', label: byName(id), kind: 'trade', from: '', to: team.id }); },
@@ -444,6 +481,12 @@ const actions = {
     download('frontofficeiq-valuation-' + season.year + '.json', JSON.stringify(report, null, 2), 'application/json');
   },
   'open-entry': openEntry,
+  'edit-watchlist': id => {
+    const name = entries.get(id)?.payload.name ?? '';
+    openDialog(id ? 'Rename watchlist' : 'New watchlist', '<form id="watchlist-form" data-id="' + h(id) + '">' +
+      '<label>Watchlist name<input required maxlength="80" name="name" value="' + h(name) + '"></label>' +
+      '<div class="form-actions"><button type="submit" class="primary">Save watchlist</button></div></form>');
+  },
   'delete-entry': id => {
     const e = entries.get(id);
     openDialog('Delete saved ' + e.kind, '<p>' + h(e.payload.name) + ' will be removed from your saved work.</p><div class="form-actions">' +
@@ -652,6 +695,12 @@ document.addEventListener('change', async event => {
       }
     }
     if (t.id === 'backup-file') await previewBackup(t);
+    if (t.id === 'active-watchlist') {
+      savePreferences({ watchlist: t.value });
+      render();
+      $('#active-watchlist').focus();
+    }
+    if (t.form?.id === 'draft-form' && ['kind', 'from', 'to'].includes(t.name)) updateTradeParticipants(t.form);
     if (['compare-scenario-first', 'compare-scenario-second'].includes(t.id)) updateScenarioComparison();
     if (t.id === 'appearance-date' && clubDates) {
       appearanceDates.set(season.year + '-' + team.id, t.value);
@@ -679,7 +728,7 @@ document.addEventListener('change', async event => {
       $('#finance-report').innerHTML = financeReport(payload.finance, team, season.year, season.players);
     }
     if (t.id === 'theme-select') {
-      await save('preferences', { theme: t.value }, entries.get('preferences'), 'preferences');
+      savePreferences({ theme: t.value });
       settingAction(t.value);
       toast('Theme saved.');
     }
@@ -688,7 +737,7 @@ document.addEventListener('change', async event => {
 
 document.addEventListener('submit', async event => {
   const form = event.target;
-  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save', 'period-form'].includes(form.id)) return;
+  if (!['player-filters', 'draft-form', 'model-form', 'finance-form', 'compare-save', 'period-form', 'watchlist-form'].includes(form.id)) return;
   event.preventDefault();
   const submit = event.submitter;
   if (submit) submit.disabled = true;
@@ -696,7 +745,9 @@ document.addEventListener('submit', async event => {
     if (form.id === 'player-filters') updatePlayerFilters(form);
     if (form.id === 'draft-form') {
       const draft = draftInputs(form);
-      if (!draft.player && !draft.label.trim()) { toast('Choose a player or enter a target label.'); return; }
+      const tradeCounts = [draft.tradeOut?.length ?? 0, draft.tradeIn?.length ?? 0];
+      if (tradeCounts.some(count => count > TRADE_SIDE_LIMIT)) { toast('Choose up to ' + TRADE_SIDE_LIMIT + ' players on each side.'); return; }
+      if (!draft.player && !draft.label.trim() && !tradeCounts.some(Boolean)) { toast('Choose a player or enter a target label.'); return; }
       currentScenario().payload.drafts.push(draft);
       closeDialog();
       render();
@@ -712,6 +763,19 @@ document.addEventListener('submit', async event => {
       if (next) { payload.finance = next; $('#finance-report').innerHTML = financeReport(next, team, season.year, season.players); }
     }
     if (form.id === 'period-form') await renderPeriodComparison(form);
+    if (form.id === 'watchlist-form') {
+      const name = new FormData(form).get('name').trim();
+      const current = entries.get(form.dataset.id);
+      if (!name) { toast('Enter a watchlist name.'); return; }
+      const usedName = name.toLowerCase() === 'default watchlist' || [...entries.values()].some(e =>
+        e.kind === 'watchlist' && e.id !== current?.id && e.payload.name?.toLowerCase() === name.toLowerCase());
+      if (usedName) { toast('Choose a different watchlist name.'); return; }
+      const next = save('watchlist', { name, players: current?.payload.players ?? [] }, current);
+      if (!current) savePreferences({ watchlist: next.id });
+      closeDialog();
+      render();
+      toast('Watchlist saved.');
+    }
     if (form.id === 'compare-save') {
       const name = new FormData(form).get('name').trim();
       if (!name) { toast('Enter a comparison name.'); return; }

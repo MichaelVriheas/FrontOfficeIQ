@@ -4,7 +4,7 @@ FrontOfficeIQ is a free MLB operations research workspace by Michael Vriheas for
 
 ## Run locally
 
-Requires Node 22+, Python 3.10+ and npm.
+Requires Node 22.19.0 or later, Python 3.10+ and npm.
 
 ```sh
 npm ci
@@ -13,7 +13,7 @@ npm test
 npm run dev
 ```
 
-The landing page and workspace are open to visitors. Scenarios, comparisons, models, watchlist and theme are saved in the current browser. Workspace Settings offers JSON backup export, validated restore and a browser storage reset.
+The landing page and workspace are open to visitors. Scenarios, comparisons, models, named watchlists and theme are saved in the current browser. Workspace Settings offers JSON backup export, validated restore and a browser storage reset.
 
 ## Deploy to Cloudflare
 
