@@ -1,9 +1,25 @@
 import { validEntry } from './validation.mjs';
+import { BAT_METRICS, PITCH_METRICS } from './analysis.mjs';
 
 const key = 'frontofficeiq.workspace.v1';
 const readError = 'Saved work could not be read in this browser. Check your storage settings.';
 const writeError = 'Saved work could not be stored in this browser. Check your storage settings or available space.';
 
+const retired = new Set(["sc_xba","sc_xslg","sc_xwoba","sc_ev","sc_maxev","sc_la","sc_barrel","sc_hardhit","sc_sweet","sc_chase","sc_whiff","sc_zone","sc_zonecontact","sc_swing","sc_ground","sc_fly","sc_batspeed","sc_swinglength","sc_fast","sc_square","sc_sprint","sc_oaa","sc_arm","sc_xera","sc_velocity"]);
+export function migrateRetiredStatcast(entry) {
+  const p=entry?.payload;
+  if(!p||!['bat','pitch'].includes(p.role)) return entry;
+  if(entry.kind==='comparison'&&Array.isArray(p.columns)&&p.columns.some(k=>retired.has(k))) {
+    const columns=p.columns.filter(k=>!retired.has(k));
+    return {...entry,payload:{...p,columns:columns.length?columns:(p.role==='bat'?BAT_METRICS:PITCH_METRICS).slice(0,4).map(x=>x[0])}};
+  }
+  if(entry.kind==='model'&&p.weights&&typeof p.weights==='object'&&!Array.isArray(p.weights)&&Object.keys(p.weights).some(k=>retired.has(k))) {
+    const weights=Object.fromEntries(Object.entries(p.weights).filter(([k])=>!retired.has(k)));
+    if(!Object.values(weights).some(v=>Number.isFinite(v)&&v>0)) weights[p.role==='bat'?'ops':'era']=100;
+    return {...entry,payload:{...p,weights}};
+  }
+  return entry;
+}
 export function loadWorkspace() {
   let records;
   try {
@@ -12,7 +28,7 @@ export function loadWorkspace() {
   } catch {
     throw new Error(readError);
   }
-  return new Map(records.filter(entry => validEntry(entry?.id, entry) &&
+  return new Map(records.map(migrateRetiredStatcast).filter(entry => validEntry(entry?.id, entry) &&
     entry.revision > 0 && typeof entry.updatedAt === 'string').map(entry => [entry.id, entry]));
 }
 
@@ -66,7 +82,8 @@ export function parseWorkspaceBackup(text, seasons) {
   }
   if (backup?.version !== 1 || !Array.isArray(backup.entries)) throw new Error('Choose a FrontOfficeIQ version 1 export.');
   const entries = new Map();
-  for (const entry of backup.entries) {
+  for (const raw of backup.entries) {
+    const entry=migrateRetiredStatcast(raw);
     if (!validEntry(entry?.id, entry) || entry.revision < 1 || typeof entry.updatedAt !== 'string' ||
         !Number.isFinite(Date.parse(entry.updatedAt)) ||
         (entry.payload.season !== undefined && !seasons.includes(entry.payload.season))) {

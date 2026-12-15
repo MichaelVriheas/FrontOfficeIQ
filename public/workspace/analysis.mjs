@@ -1,4 +1,3 @@
-import {SC_METRICS,SC_MODEL,scDirection} from './savant.mjs';
 export const BAT_METRICS = [
   ['pa', 'PA', 'count'], ['ab', 'AB', 'count'], ['h', 'H', 'count'], ['hr', 'HR', 'count'],
   ['g', 'G', 'count'], ['r', 'R', 'count'], ['2b', '2B', 'count'], ['3b', '3B', 'count'],
@@ -8,7 +7,6 @@ export const BAT_METRICS = [
   ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
   ['1b','1B','count'], ['tb','TB','count'], ['ibb','IBB','count'], ['hbp','HBP','count'], ['sf','SF','count'], ['sh','SH','count'], ['gidp','GIDP','count'], ['cs','CS','count'], ['sb_rate','SB%','pct'], ['bb_k','BB/K','rate'], ['hr_rate','HR/PA','pct'], ['rc_basic','RC (basic)','rate'], ['woba','wOBA','slash'], ['wraa','wRAA','rate'], ['wrc','wRC','rate'], ['ops_index','OPS index (no park adj.)','index'], ['wrc_index','wRC index (no park adj.)','index'],
 ];
-BAT_METRICS.push(...SC_METRICS.bat);
 export const PITCH_METRICS = [
   ['ipouts', 'IP', 'innings'], ['g', 'G', 'count'], ['gs', 'GS', 'count'], ['w', 'W', 'count'],
   ['l', 'L', 'count'], ['sv', 'SV', 'count'], ['so', 'SO', 'count'], ['bb', 'BB', 'count'],
@@ -16,13 +14,11 @@ export const PITCH_METRICS = [
   ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
   ['h','H','count'], ['r','R','count'], ['er','ER','count'], ['hr','HR','count'], ['hbp','HBP','count'], ['ibb','IBB','count'], ['bfp','BF','count'], ['wp','WP','count'], ['bk','BK','count'], ['k9','K/9','rate'], ['bb9','BB/9','rate'], ['hr9','HR/9','rate'], ['h9','H/9','rate'], ['k_bb','K/BB','rate'], ['k_rate','K%','pct'], ['bb_rate','BB%','pct'], ['era_index','ERA index (no park adj.)','index'], ['fip_index','FIP index (no park adj.)','index'],
 ];
-PITCH_METRICS.push(...SC_METRICS.pitch);
 export const MODEL_METRICS = {
   bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR', jb_war:'JB WAR (est.)', woba:'wOBA', wraa:'wRAA', wrc:'wRC', ops_index:'OPS index', wrc_index:'wRC index', sb_rate:'SB%', bb_k:'BB/K', hr_rate:'HR/PA' },
   pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO', jb_war:'JB WAR (est.)', k9:'K/9', bb9:'BB/9', hr9:'HR/9', h9:'H/9', k_bb:'K/BB', k_rate:'K%', bb_rate:'BB%', era_index:'ERA index', fip_index:'FIP index' },
 };
-Object.assign(MODEL_METRICS.bat,SC_MODEL.bat);Object.assign(MODEL_METRICS.pitch,SC_MODEL.pitch);
-const lowerIsBetter = (role,key) => key.startsWith('sc_')?scDirection(role,key)<0:role==='bat' ? key==='k_rate' : ['era','fip','whip','bb_rate','bb9','hr9','h9','era_index','fip_index'].includes(key);
+const lowerIsBetter = (role,key) => role==='bat' ? key==='k_rate' : ['era','fip','whip','bb_rate','bb9','hr9','h9','era_index','fip_index'].includes(key);
 export const LINEUP_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
 export const TAX_THRESHOLDS = { 2022: 230e6, 2023: 233e6, 2024: 237e6, 2025: 241e6, 2026: 244e6 };
 
