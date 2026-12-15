@@ -10,12 +10,37 @@ const SOTO='https://www.mlb.com/news/juan-soto-agrees-to-contract-with-mets-sour
 const JUDGE='https://www.mlb.com/news/aaron-judge-signs-nine-year-contract-with-yankees';
 const WITT='https://www.mlb.com/news/bobby-witt-jr-discusses-extension';
 const CONTRACTS=[
+ ["crowape01","Pete Crow-Armstrong","CHN",2027,2032,115000000,"$5M signing bonus paid in 2026; no options; award escalators and assignment bonus excluded from base schedule.","https://www.mlb.com/news/pete-crow-armstrong-contract-extension-cubs"],
+ ["hoernni01","Nico Hoerner","CHN",2027,2032,141000000,"Includes deferrals and full no-trade protection. Nominal total is not the cash or CBT schedule.","https://www.mlb.com/news/cubs-sign-nico-hoerner-to-6-year-extension"],
+ ["merrija01","Jackson Merrill","SDN",2026,2034,135000000,"2035 club option.","https://www.mlb.com/news/jackson-merrill-padres-extension"],
+ ["anthoro01","Roman Anthony","BOS",2026,2033,130000000,"2034 club option; performance escalators.","https://www.mlb.com/news/roman-anthony-red-sox-contract-extension"],
+ ["campbkr01","Kristian Campbell","BOS",2025,2032,60000000,"2033 and 2034 club options.","https://www.mlb.com/news/roman-anthony-red-sox-contract-extension"],
+ ["chourja01","Jackson Chourio","MIL",2024,2031,82000000,"2032 and 2033 club options.","https://www.mlb.com/news/jackson-chourio-on-contract-experience-at-spring-training"],
+ ["guerrvl02","Vladimir Guerrero Jr.","TOR",2026,2039,500000000,"Original reported extension; cash allocation not inferred.","https://www.mlb.com/press-release/press-release-blue-jays-sign-vladimir-guerrero-jr-to-14-year-contract-extension"],
+ ["webblo01","Logan Webb","SFN",2024,2028,90000000,"Original five-season extension.","https://www.mlb.com/news/logan-webb-agrees-to-5-year-extension-with-giants"],
+ ["harpebr03","Bryce Harper","PHI",2019,2031,330000000,"Original free-agent agreement.","https://www.mlb.com/news/bryce-harper-introduced-by-phillies"],
+ ["bettsmo01","Mookie Betts","LAN",2021,2032,365000000,"Extension excludes preceding 2020 salary.","https://www.mlb.com/dodgers/news/mookie-betts-extension-with-dodgers"],
+ ["tatisfe02","Fernando Tatis Jr.","SDN",2021,2034,340000000,"Original reported extension.","https://www.mlb.com/padres/news/fernando-tatis-jr-deal-official-with-padres"],
+ ["carroco02","Corbin Carroll","ARI",2023,2030,111000000,"2031 club option.","https://www.mlb.com/dbacks/news/corbin-carroll-extension-with-d-backs"],
  ['ohtansh01','Shohei Ohtani','LAN',2024,2033,700000000,'$680M deferred; $2M paid annually 2024–33, $68M annually 2034–43. Approximate annual CBT value $46M.',OHTANI],
  ['sotoju01','Juan Soto','NYN',2025,2039,765000000,'Original terms: $75M signing bonus, opt-out after 2029, no deferrals; reported full no-trade clause. Future terms conditional.',SOTO],
  ['judgeaa01','Aaron Judge','NYA',2023,2031,360000000,'Original nine-year agreement; nominal AAV $40M. Annual cash schedule not inferred from AAV.',JUDGE],
  ['wittbo02','Bobby Witt Jr.','KCA',2024,2034,288700000,'Original 11 guaranteed seasons; club option could extend through 2037. Future terms conditional.',WITT]
 ];
 const SEED=[
+ {"player_id":"crowape01","club":"CHN","year":2023,"kind":"salary_rate","amount":720000,"source":"https://thebaseballcube.com/content/player.asp?ID=228404&view=salaries"},
+ {"player_id":"crowape01","club":"CHN","year":2024,"kind":"salary_rate","amount":740000,"source":"https://thebaseballcube.com/content/player.asp?ID=228404&view=salaries"},
+ {"player_id":"crowape01","club":"CHN","year":2025,"kind":"salary_rate","amount":771000,"source":"https://thebaseballcube.com/content/player.asp?ID=228404&view=salaries"},
+ {"player_id":"crowape01","club":"CHN","year":2026,"kind":"salary_rate","amount":894000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2026,"kind":"signing_bonus","amount":5000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2026,"kind":"performance_bonus","amount":3548994,"source":"https://www.washingtonpost.com/sports/mlb/2026/11/25/mlb-prearbitration-bonus-pool/3faf7112-e924-11f1-8db0-6f1e3c389e7c_story.html"},
+ {"player_id":"crowape01","club":"CHN","year":2027,"kind":"guaranteed_cash","amount":10000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2028,"kind":"guaranteed_cash","amount":10000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2029,"kind":"guaranteed_cash","amount":10000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2030,"kind":"guaranteed_cash","amount":20000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2031,"kind":"guaranteed_cash","amount":30000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"crowape01","club":"CHN","year":2032,"kind":"guaranteed_cash","amount":30000000,"source":"https://wtop.com/sports/2026/03/crow-armstrong-agrees-to-a-115-million-6-year-contract-with-the-cubs-ap-source-says/"},
+ {"player_id":"guerrvl02","club":"TOR","year":2025,"kind":"salary_rate","amount":28500000,"source":"https://www.mlb.com/news/vladimir-guerrero-jr-blue-jays-2025-contract"},
  ...Array.from({length:20},(_,i)=>({player_id:'ohtansh01',club:'LAN',year:2024+i,kind:'guaranteed_cash',amount:i<10?2000000:68000000,source:OHTANI})),
  ...Array.from({length:10},(_,i)=>({player_id:'ohtansh01',club:'LAN',year:2024+i,kind:'cbt_estimate',amount:46000000,source:OHTANI})),
  {player_id:'sotoju01',club:'NYN',year:2026,kind:'reported_compensation',amount:61875000,source:AP26},
@@ -66,8 +91,8 @@ export function payrollNote(year){
 }
 const KEY='frontofficeiq.financial-ledger.v1';
 export const HEADERS=['player_id','club','year','kind','amount','source'];
-const KINDS=['reported_compensation','guaranteed_cash','cbt_estimate','team_payroll','team_cbt','team_tax'];
-const LABELS={reported_compensation:'Reported compensation',guaranteed_cash:'Guaranteed cash',cbt_estimate:'Estimated player CBT',team_payroll:'Reported team payroll',team_cbt:'Team CBT payroll',team_tax:'Team tax bill'};
+const KINDS=['salary_rate','signing_bonus','performance_bonus','reported_compensation','guaranteed_cash','cbt_estimate','team_payroll','team_cbt','team_tax'];
+const LABELS={salary_rate:'Annual MLB salary rate',signing_bonus:'Signing bonus',performance_bonus:'Performance bonus',reported_compensation:'Reported compensation',guaranteed_cash:'Guaranteed cash',cbt_estimate:'Estimated player CBT',team_payroll:'Reported team payroll',team_cbt:'Team CBT payroll',team_tax:'Team tax bill'};
 const key=r=>[r.player_id,r.club,r.year,r.kind].join('/');
 function validate(r){
  if(!r||!KINDS.includes(r.kind)||!/^([A-Z0-9]{2,4})$/.test(r.club)||!Number.isSafeInteger(r.year)||r.year<1871||r.year>2100||!Number.isSafeInteger(r.amount)||r.amount<0||r.amount>2e9)throw Error('Invalid club, year, financial type or dollar amount.');
@@ -131,13 +156,25 @@ function financialTable(rows){
  return table('Financial records',['Year','Club','Player ID','Measure','Amount','Origin','Evidence'],
  rows.map(r=>[h(r.year),h(r.club),h(r.player_id||'Team'),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
 }
-export function playerSalaryPanel(career){
- const contract=CONTRACTS.find(r=>r[0]===career.id&&r[1]===career.name);
- const records=allRecords().filter(r=>r.player_id===career.id).sort((a,b)=>a.year-b.year);
- return '<section class="panel"><h3>Financial and contract references</h3>'+
- (contract?'<p><strong>'+usd(contract[5])+'</strong> · '+h(contract[3])+'–'+h(contract[4])+' · original nominal agreement</p><p>'+h(contract[6])+' <a href="'+h(contract[7])+'">Source</a>.</p>':'<p class="muted">No published contract summary in this release.</p>')+
- (records.length?financialTable(records):'<p class="muted">No additional financial records. Historical salaries remain below.</p>')+
- '<p class="muted">Published references may not reflect later amendments or trades. <a href="'+AP26+'">2026 AP salary research</a> · import your own authorized records in Settings.</p></section>';
+
+// Keep original contract values, salary rates, cash, bonus and CBT measures distinct.
+export function playerFinancialSummary(career,year,localRecords){
+ const normalize=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/jr$/,'');
+ const contract=CONTRACTS.find(r=>r[0]===career.id&&normalize(r[1])===normalize(career.name));
+ const historical=(career.seasons??[]).flatMap(s=>Object.entries(s.salary??{}).filter(([,amount])=>Number.isFinite(amount)).map(([club,amount])=>({player_id:career.id,club,year:s.year,kind:'historical_salary',amount,origin:'SABR Lahman',source:'https://sabr.org/lahman-database/'})));
+ const extra=(localRecords===undefined?allRecords():[...SEED.map(r=>({...r,origin:'Published reference'})),...localRecords.map(r=>({...r,origin:'User supplied — unverified'}))]).filter(r=>r.player_id===career.id);
+ const records=[...historical,...extra].sort((a,b)=>a.year-b.year||a.kind.localeCompare(b.kind)||a.club.localeCompare(b.club));
+ return {contract,records,selected:records.filter(r=>r.year===year&&['historical_salary','salary_rate','reported_compensation','guaranteed_cash'].includes(r.kind))};
+}
+export function playerSalaryPanel(career,year){
+ const {contract,records,selected}=playerFinancialSummary(career,year);
+ const salaryText=selected.length?selected.map(r=>'<p><strong>'+h(usd(r.amount))+'</strong> · '+h(LABELS[r.kind]??'Historical reported salary')+' · '+h(r.club)+' · '+h(r.origin)+' · '+sourceLink(r)+'</p>').join(''):'<p class="muted">No sourced salary for '+h(year)+'.</p>';
+ const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>'+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
+ const research='https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name);
+ const rows=records.map(r=>[h(r.year),h(r.club),h(LABELS[r.kind]??'Historical reported salary'),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]);
+ return '<section class="panel"><h3>Salary &amp; contract</h3><h4>'+h(year)+' financial information</h4>'+salaryText+contractText+
+ (rows.length?'<details open><summary>Salary history &amp; payment schedule</summary>'+table('Salary and payment history',['Year','Club','Measure','Amount','Origin','Evidence'],rows)+'</details>':'')+
+ '<p class="muted">Salary rates may be prorated; nominal AAV is not annual cash or CBT AAV. Original terms may not reflect later amendments. <a href="'+h(research)+'" target="_blank" rel="noopener noreferrer">Research this player’s financial history</a> · <a href="'+AP26+'">2026 AP salary list</a>.</p></section>';
 }
 export function payrollPanel(team,year){
  const ref=reportedPayroll(team,year),cbt=reportedCBT(team,year),tax=reportedTax(team,year);

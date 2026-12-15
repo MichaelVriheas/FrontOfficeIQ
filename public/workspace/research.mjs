@@ -170,14 +170,13 @@ export function playerProfile(career, year, watched) {
   const barMetric = isBat ? 'ops' : 'era';
   const score = s => (isBat ? s.bat : s.pitch)?.[barMetric];
   const maximum = Math.max(1, ...career.seasons.map(s => score(s) ?? 0));
-  const salaryRows = statSeasons.flatMap(s => Object.entries(s.salary).map(([club, amount]) => [h(s.year), h(club), [usd(amount), 'numeric']]));
   return '<div class="pills"><span class="pill">' + h(career.id) + '</span><span class="pill">' + h(active.year) +
     ' · ' + h(Object.keys(active.clubs).join(' / ')) + '</span><span class="pill">' + h(active.positions.join(' / ') || missing) + '</span></div>' +
     '<p>Born ' + h(career.birth ?? missing) + ' · Debut ' + h(career.debut ?? missing) + ' · Bats / throws ' + h(career.bats ?? missing) + ' / ' + h(career.throws ?? missing) + '</p>' +
     '<div class="form-actions">' + button('profile-compare', 'Compare in ' + active.year, career.id + '/' + active.year) +
     button('watch-player', watched ? 'Remove from watchlist' : 'Add to watchlist', career.id) +
     button('profile-acquisition', 'Draft acquisition', career.id) + '</div>' +
-    metrics(profileMetrics) +
+    metrics(profileMetrics) + playerSalaryPanel(career,active.year) +
     (splits.length ? '<details><summary>' + active.year + ' club splits</summary>' +
       table('Player club splits', ['Club', 'PA', 'HR', 'OPS', 'IP', 'ERA'], splits) + '</details>' : '') +
     (defense.length ? '<details><summary>' + active.year + ' defensive box scores</summary>' +
@@ -186,9 +185,7 @@ export function playerProfile(career, year, watched) {
       statSeasons.map(s => [h(s.year), h(Object.keys(s.clubs).join(' / ')), [n(s.bat?.hr), 'numeric'],
         [stat(s.bat?.ops, 'slash'), 'numeric'], [stat(s.pitch?.ipouts, 'innings'), 'numeric'], [stat(s.pitch?.era, 'rate'), 'numeric'],
         Number.isFinite(score(s)) ? '<meter min="0" max="' + maximum + '" value="' + score(s) + '" aria-label="' + s.year + ' ' + barMetric.toUpperCase() +
-          ' ' + stat(score(s), isBat ? 'slash' : 'rate') + '"></meter>' : missing])) +
-    playerSalaryPanel(career) + '<details><summary>Historical salary records</summary>' + (salaryRows.length ?
-      table('Recorded salaries', ['Season', 'Club', 'Reported salary'], salaryRows) : '<p class="empty">No salary rows for this player in the source.</p>') + '</details>';
+          ' ' + stat(score(s), isBat ? 'slash' : 'rate') + '"></meter>' : missing]));
 }
 
 export function valuationView(season, model, ranks, dirty, entry) {
