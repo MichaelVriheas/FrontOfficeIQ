@@ -4,8 +4,8 @@ import { button, csvCell, download, fold, h, heading, metrics, missing, n, optio
 
 const PAGE = 30;
 const PLAYER_COLUMNS = {
-  bat: ['pa', 'hr', 'avg', 'obp', 'slg', 'ops'],
-  pitch: ['ipouts', 'gs', 'so', 'era', 'whip', 'kbb_rate'],
+  bat: ['pa', 'hr', 'avg', 'obp', 'slg', 'ops', 'woba', 'ops_index'],
+  pitch: ['ipouts', 'gs', 'so', 'era', 'fip', 'whip', 'kbb_rate', 'era_index'],
 };
 export const getMetrics = role => role === 'bat' ? BAT_METRICS : PITCH_METRICS;
 export const defaults = () => ({
@@ -154,6 +154,26 @@ export function comparisonHits(season, input, picked) {
     '<p class="empty">No matching players in this season.</p>';
 }
 
+
+function profileAnalytics(career,active,isBat){
+ const groups=[['bat','Batting analytics',BAT_METRICS],['pitch','Pitching analytics',PITCH_METRICS]];
+ const blocks=groups.filter(([role])=>role==='bat'?isBat:!!active.pitch).map(([role,title,fields])=>{
+   const sample=active[role]??{};
+   const headline=(role==='bat'?['avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','babip','bb_rate','k_rate','sb_rate']:['era','fip','whip','k9','bb9','hr9','k_rate','bb_rate','kbb_rate','k_bb','era_index','fip_index']);
+   const highlights=fields.filter(([key])=>headline.includes(key)).map(([key,label,unit])=>[label,stat(sample[key],unit)]);
+   const available=fields.filter(([key])=>Number.isFinite(sample[key])).length;
+   const seasonRows=fields.map(([key,label,unit])=>[h(label),[stat(sample[key],unit),'numeric']]);
+   const careerFields=fields.filter(([key])=>(role==='bat'?['pa','hr','sb','avg','obp','slg','ops','woba','wraa','wrc','ops_index','wrc_index','iso','bb_rate','k_rate']:['ipouts','so','era','fip','whip','k9','bb9','hr9','kbb_rate','era_index','fip_index']).includes(key));
+   const seasons=[...career.seasons].reverse().filter(s=>role==='bat'?(s.bat?.pa>0||s.bat?.ab>0):!!s.pitch);
+   return '<section class="panel"><h3>'+h(title)+' · '+h(active.year)+'</h3><p class="muted">'+available+' of '+fields.length+' metrics available for this season. Indexes compare with all covered major leagues in that season; no park adjustment. For batting indexes, higher is better; pitching run indexes, lower is better.</p>'+metrics(highlights)+
+    '<details open><summary>Complete '+h(role==='bat'?'batting':'pitching')+' statistics</summary>'+table(title,['Metric','Value'],seasonRows)+'</details>'+
+    '<details><summary>Advanced statistics by season</summary>'+table(title+' by season',['Year','Club',...careerFields.map(x=>x[1])],seasons.map(s=>[h(s.year),h(Object.keys(s.clubs).join(' / ')),...careerFields.map(([key,,unit])=>[stat(s[role]?.[key],unit),'numeric'])]))+'</details></section>';
+ }).join('');
+ const tracking='https://baseballsavant.mlb.com/';
+ const fg='https://www.fangraphs.com/players';
+ return blocks+'<section class="panel"><h3>Additional advanced metrics</h3><p class="muted">WAR (fWAR / bWAR), park-adjusted OPS+, ERA+, wRC+, xFIP, DRS, OAA and Statcast tracking measures (xBA, xSLG, xwOBA, exit velocity, barrel rate, hard-hit rate and sprint speed) are not yet available as validated data in this release. No estimates are substituted.</p><p><a href="'+tracking+'" target="_blank" rel="noopener noreferrer">Baseball Savant</a> · <a href="'+fg+'" target="_blank" rel="noopener noreferrer">FanGraphs</a> · <a href="https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name)+'" target="_blank" rel="noopener noreferrer">Baseball Reference player search</a></p></section>';
+}
+
 export function playerProfile(career, year, watched) {
   const active = career.seasons.find(s => s.year === year) ?? career.seasons.at(-1);
   const isBat = active.bat?.ab > 0 || active.bat?.pa > 0;
@@ -165,7 +185,7 @@ export function playerProfile(career, year, watched) {
   const splits = Object.entries(active.splits ?? {}).map(([team, { bat, pitch }]) =>
     [h(team), n(bat?.pa), n(bat?.hr), stat(bat?.ops, 'slash'), stat(pitch?.ipouts, 'innings'), stat(pitch?.era, 'rate')]);
   const defense = Object.entries(active.defense ?? {}).flatMap(([team, positions]) =>
-    Object.entries(positions).map(([pos, v]) => [h(team), h(pos), stat(v.outs, 'innings'), n(v.po), n(v.a), n(v.e)]));
+    Object.entries(positions).map(([pos, v]) => [h(team), h(pos), stat(v.outs, 'innings'), n(v.po), n(v.a), n(v.e), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&Number.isFinite(v.e)&&v.po+v.a+v.e>0?(v.po+v.a)/(v.po+v.a+v.e):null,'slash'), stat(Number.isFinite(v.po)&&Number.isFinite(v.a)&&v.outs>0?27*(v.po+v.a)/v.outs:null,'rate')]));
   const statSeasons = [...career.seasons].reverse();
   const barMetric = isBat ? 'ops' : 'era';
   const score = s => (isBat ? s.bat : s.pitch)?.[barMetric];
@@ -176,11 +196,11 @@ export function playerProfile(career, year, watched) {
     '<div class="form-actions">' + button('profile-compare', 'Compare in ' + active.year, career.id + '/' + active.year) +
     button('watch-player', watched ? 'Remove from watchlist' : 'Add to watchlist', career.id) +
     button('profile-acquisition', 'Draft acquisition', career.id) + '</div>' +
-    metrics(profileMetrics) + playerSalaryPanel(career,active.year) +
+    metrics(profileMetrics) + playerSalaryPanel(career,active.year) + profileAnalytics(career,active,isBat) +
     (splits.length ? '<details><summary>' + active.year + ' club splits</summary>' +
       table('Player club splits', ['Club', 'PA', 'HR', 'OPS', 'IP', 'ERA'], splits) + '</details>' : '') +
     (defense.length ? '<details><summary>' + active.year + ' defensive box scores</summary>' +
-      table('Defensive box scores', ['Club', 'Position', 'Innings', 'Putouts', 'Assists', 'Errors'], defense) + '</details>' : '') +
+      table('Defensive box scores', ['Club', 'Position', 'Innings', 'Putouts', 'Assists', 'Errors', 'FPCT', 'RF/9'], defense) + '</details>' : '') +
     '<h3>Career by season</h3>' + table('Career seasons', ['Year', 'Club', 'HR', 'OPS', 'IP', 'ERA', isBat ? 'OPS trend' : 'ERA trend'],
       statSeasons.map(s => [h(s.year), h(Object.keys(s.clubs).join(' / ')), [n(s.bat?.hr), 'numeric'],
         [stat(s.bat?.ops, 'slash'), 'numeric'], [stat(s.pitch?.ipouts, 'innings'), 'numeric'], [stat(s.pitch?.era, 'rate'), 'numeric'],

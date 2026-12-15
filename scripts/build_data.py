@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 import retrosheet
+import advanced_analytics as advanced
 
 RELEASE = "2025"
 COMMIT = "b5e7327707fff91ff3bdcbe1f6892c8c5015cf1d"
@@ -25,8 +26,8 @@ LICENSE = "https://creativecommons.org/licenses/by-sa/3.0/"
 LEAGUES = {"AL", "NL", "AA", "UA", "PL", "FL", "NA"}
 DIVISIONS = {"E": "East", "C": "Central", "W": "West"}
 POSITIONS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
-BAT_FIELDS = ("G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "BB", "SO", "HBP", "SH", "SF")
-PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "HBP", "BFP")
+BAT_FIELDS = ("G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "BB", "SO", "HBP", "SH", "SF", "IBB", "CS", "GIDP")
+PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "HBP", "BFP", "R", "IBB", "WP", "BK", "SH", "SF")
 
 
 def integer(value):
@@ -38,7 +39,7 @@ def aggregate(rows, fields):
         return None
     output = {}
     for field in fields:
-        values = [integer(row[field]) for row in rows]
+        values = [integer(row.get(field)) for row in rows]
         if all(value is not None for value in values):
             output[field] = sum(values)
     return output
@@ -200,15 +201,38 @@ def generate(archive, output, retro_archive=None):
             dump(output / "appearances" / f"{retrosheet.YEAR}-{team}.json",
                  {date: sorted(ids) for date, ids in sorted(dates.items())})
 
+    # Lahman fielding counts: retain position-level observations and never fill blanks with zero.
+    for row in read_csv(archive, 'Fielding.csv'):
+        year, team, league = fields(row)
+        pos = row['POS']
+        key = (year, row['playerID'])
+        if (year, team, league) not in teams or key not in data or team not in data[key]['clubs'] or pos not in POSITIONS or pos == 'DH':
+            continue
+        target = data[key].setdefault('defense', {}).setdefault(team, {}).setdefault(pos, {})
+        for out, field in [('outs','InnOuts'),('po','PO'),('a','A'),('e','E'),('dp','DP')]:
+            value = integer(row.get(field))
+            if out not in target: target[out] = value
+            elif target[out] is None or value is None: target[out] = None
+            else: target[out] += value
+
     pitch_by_year = defaultdict(list)
+    bat_by_year = defaultdict(list)
     for (year, _), entry in data.items():
         pitch_by_year[year].extend(entry["pitch"])
+        bat_by_year[year].extend(entry["bat"])
     fip_constants = {}
     for year, rows in pitch_by_year.items():
         totals = aggregate(rows, PITCH_FIELDS)
         component = fip_component(totals)
         if component is not None and "ER" in totals:
             fip_constants[year] = ratio(27 * totals["ER"], totals["IPouts"]) - component
+
+    bat_context = {y: advanced.batting(calculate_batting(rows), y) for y, rows in bat_by_year.items()}
+    pitch_context = {y: advanced.pitching(calculate_pitching(rows, fip_constants.get(y))) for y, rows in pitch_by_year.items()}
+    def batting_metrics(rows, y):
+        return advanced.context(advanced.batting(calculate_batting(rows), y), bat_context.get(y), 'bat')
+    def pitching_metrics(rows, y):
+        return advanced.context(advanced.pitching(calculate_pitching(rows, fip_constants.get(y))), pitch_context.get(y), 'pitch')
 
     careers = {}
     by_season = defaultdict(list)
@@ -225,14 +249,14 @@ def generate(archive, output, retro_archive=None):
         splits = {}
         for team in entry["clubs"] if len(entry["clubs"]) > 1 else ():
             splits[team] = {
-                "bat": calculate_batting([row for row in entry["bat"] if row["teamID"] == team]),
-                "pitch": calculate_pitching([row for row in entry["pitch"] if row["teamID"] == team], fip_constants.get(year)),
+                "bat": batting_metrics([row for row in entry["bat"] if row["teamID"] == team], year),
+                "pitch": pitching_metrics([row for row in entry["pitch"] if row["teamID"] == team], year),
             }
         stats = {
             "year": year, "clubs": {team: list(positions) for team, positions in entry["clubs"].items()},
             "positions": ordered,
-            "bat": calculate_batting(entry["bat"]),
-            "pitch": calculate_pitching(entry["pitch"], fip_constants.get(year)),
+            "bat": batting_metrics(entry["bat"], year),
+            "pitch": pitching_metrics(entry["pitch"], year),
             "salary": entry["salary"],
         }
         if splits:

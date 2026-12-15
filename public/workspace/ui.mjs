@@ -14,6 +14,7 @@ export function stat(value, unit = 'count') {
   switch (unit) {
     case 'slash': return value.toFixed(3).replace(/^0\./, '.');
     case 'rate': return value.toFixed(2);
+    case 'index': return Math.round(value).toString();
     case 'pct': return (100 * value).toFixed(1) + '%';
     case 'innings': return Math.floor(value / 3) + '.' + (value % 3);
     default: return n(value);

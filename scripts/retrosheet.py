@@ -12,9 +12,9 @@ NOTICE = ("The information used here was obtained free of charge from and is cop
           "Interested parties may contact Retrosheet at \"www.retrosheet.org\".")
 BAT = dict(AB="b_ab", R="b_r", H="b_h", HR="b_hr", RBI="b_rbi", SB="b_sb",
            BB="b_w", SO="b_k", HBP="b_hbp", SH="b_sh", SF="b_sf", PA="b_pa")
-BAT.update({"2B": "b_d", "3B": "b_t"})
+BAT.update({"2B": "b_d", "3B": "b_t", "IBB": "b_iw", "CS": "b_cs", "GIDP": "b_gdp"})
 PITCH = dict(IPouts="p_ipouts", H="p_h", ER="p_er", HR="p_hr", BB="p_w",
-             SO="p_k", HBP="p_hbp", BFP="p_bfp")
+             SO="p_k", HBP="p_hbp", BFP="p_bfp", R="p_r", IBB="p_iw", WP="p_wp", BK="p_bk", SH="p_sh", SF="p_sf")
 POSITIONS = dict(zip("123456789", ("P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF")))
 
 
@@ -105,7 +105,7 @@ def load(path, read_csv, previous_clubs, people, data):
                     raise ValueError(f"Duplicate player-game in {kind}: {token}")
                 seen.add(token)
                 record, position, code = entry(row)
-                counts = {key: row[column] for key, column in columns.items()}
+                counts = {key: row.get(column, "") for key, column in columns.items()}
                 counts.update(teamID=code, G="1")
                 if role == "pitch":
                     counts.update({key: str(int(row[col] == "1")) for key,col in

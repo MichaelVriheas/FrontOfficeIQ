@@ -1,5 +1,11 @@
 # Changelog
 
+## Expanded player analytics
+
+- Added independent batting, baserunning and pitching analytics; wOBA/wRAA/wRC (2008–2026 with complete inputs); season-relative non-park-adjusted indexes; historical fielding and descriptive defensive rates.
+- Added detailed current-season and season-by-season analytics panels to player profiles, expanded player database and comparison columns, and custom valuation inputs. No unsupported WAR or tracking estimates.
+
+
 ## Expanded salary snapshots
 
 - Added 248 selected 2026 AP compensation observations across all 30 organizations for identity-matched import, optional 2019/2024 educational salary ingestion, transparent coverage counts, and player-specific Spotrac research links. Sources and user inputs remain separate.
