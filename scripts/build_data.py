@@ -14,6 +14,8 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 import retrosheet
+import advanced_analytics as advanced
+import blended_war
 
 RELEASE = "2025"
 COMMIT = "b5e7327707fff91ff3bdcbe1f6892c8c5015cf1d"
@@ -25,8 +27,8 @@ LICENSE = "https://creativecommons.org/licenses/by-sa/3.0/"
 LEAGUES = {"AL", "NL", "AA", "UA", "PL", "FL", "NA"}
 DIVISIONS = {"E": "East", "C": "Central", "W": "West"}
 POSITIONS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
-BAT_FIELDS = ("G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "BB", "SO", "HBP", "SH", "SF")
-PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "HBP", "BFP")
+BAT_FIELDS = ("G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "BB", "SO", "HBP", "SH", "SF", "IBB", "CS", "GIDP")
+PITCH_FIELDS = ("G", "GS", "W", "L", "SV", "IPouts", "H", "ER", "HR", "BB", "SO", "HBP", "BFP", "R", "IBB", "WP", "BK", "SH", "SF")
 
 
 def integer(value):
@@ -38,7 +40,7 @@ def aggregate(rows, fields):
         return None
     output = {}
     for field in fields:
-        values = [integer(row[field]) for row in rows]
+        values = [integer(row.get(field)) for row in rows]
         if all(value is not None for value in values):
             output[field] = sum(values)
     return output
@@ -128,7 +130,7 @@ def identity(row):
     }
 
 
-def generate(archive, output, retro_archive=None):
+def generate(archive, output, retro_archive=None, war_archive=None):
     teams = {}
     seasons = defaultdict(list)
     people = {}
@@ -200,9 +202,25 @@ def generate(archive, output, retro_archive=None):
             dump(output / "appearances" / f"{retrosheet.YEAR}-{team}.json",
                  {date: sorted(ids) for date, ids in sorted(dates.items())})
 
+    # Lahman fielding counts: retain position-level observations and never fill blanks with zero.
+    for row in read_csv(archive, 'Fielding.csv'):
+        year, team, league = fields(row)
+        pos = row['POS']
+        key = (year, row['playerID'])
+        if (year, team, league) not in teams or key not in data or team not in data[key]['clubs'] or pos not in (*POSITIONS, 'OF') or pos == 'DH':
+            continue
+        target = data[key].setdefault('defense', {}).setdefault(team, {}).setdefault(pos, {})
+        for out, field in [('outs','InnOuts'),('po','PO'),('a','A'),('e','E'),('dp','DP')]:
+            value = integer(row.get(field))
+            if out not in target: target[out] = value
+            elif target[out] is None or value is None: target[out] = None
+            else: target[out] += value
+
     pitch_by_year = defaultdict(list)
+    bat_by_year = defaultdict(list)
     for (year, _), entry in data.items():
         pitch_by_year[year].extend(entry["pitch"])
+        bat_by_year[year].extend(entry["bat"])
     fip_constants = {}
     for year, rows in pitch_by_year.items():
         totals = aggregate(rows, PITCH_FIELDS)
@@ -210,6 +228,21 @@ def generate(archive, output, retro_archive=None):
         if component is not None and "ER" in totals:
             fip_constants[year] = ratio(27 * totals["ER"], totals["IPouts"]) - component
 
+    bat_context = {y: advanced.batting(calculate_batting(rows), y) for y, rows in bat_by_year.items()}
+    pitch_context = {y: advanced.pitching(calculate_pitching(rows, fip_constants.get(y))) for y, rows in pitch_by_year.items()}
+    def batting_metrics(rows, y):
+        return advanced.context(advanced.batting(calculate_batting(rows), y), bat_context.get(y), 'bat')
+    def pitching_metrics(rows, y):
+        return advanced.context(advanced.pitching(calculate_pitching(rows, fip_constants.get(y))), pitch_context.get(y), 'pitch')
+
+    war_rows = {}
+    if war_archive:
+        try:
+            war_rows = blended_war.read_rows(war_archive)
+        except (OSError, ValueError, csv.Error) as exc:
+            print(f'Optional historical WAR unavailable: {exc}')
+    war_matched = defaultdict(int)
+    franchise_by_club = {(y,t['id']): t['franchise'] for y, records in seasons.items() for t in records}
     careers = {}
     by_season = defaultdict(list)
     for (year, player_id), entry in sorted(data.items()):
@@ -225,16 +258,21 @@ def generate(archive, output, retro_archive=None):
         splits = {}
         for team in entry["clubs"] if len(entry["clubs"]) > 1 else ():
             splits[team] = {
-                "bat": calculate_batting([row for row in entry["bat"] if row["teamID"] == team]),
-                "pitch": calculate_pitching([row for row in entry["pitch"] if row["teamID"] == team], fip_constants.get(year)),
+                "bat": batting_metrics([row for row in entry["bat"] if row["teamID"] == team], year),
+                "pitch": pitching_metrics([row for row in entry["pitch"] if row["teamID"] == team], year),
             }
         stats = {
             "year": year, "clubs": {team: list(positions) for team, positions in entry["clubs"].items()},
             "positions": ordered,
-            "bat": calculate_batting(entry["bat"]),
-            "pitch": calculate_pitching(entry["pitch"], fip_constants.get(year)),
+            "bat": batting_metrics(entry["bat"], year),
+            "pitch": pitching_metrics(entry["pitch"], year),
             "salary": entry["salary"],
         }
+        if war_rows and 1901 <= year <= 2025:
+            bbref = people[player_id].get("bbrefID")
+            clubs = {c: franchise_by_club.get((year,c)) for c in entry["clubs"]}
+            if bbref and all(clubs.values()) and blended_war.attach(war_rows,bbref,year,clubs,stats["bat"],stats["pitch"],splits):
+                war_matched[year] += 1
         if splits:
             stats["splits"] = splits
         if entry.get("defense"):
@@ -269,6 +307,7 @@ def generate(archive, output, retro_archive=None):
     dump(output / "index.json", {
         "seasons": sorted(seasons), "release": RELEASE, "license": LICENSE, "dataVersion": COMMIT,
         "salarySeasons": sorted({year for year, _, _ in salaries}),
+        "warCoverage": {"source": blended_war.SOURCE, "matched": dict(war_matched)},
         "franchises": sorted(seasons[max(seasons)], key=lambda team: team["name"]),
         "players": sorted(search, key=lambda p: (p[1].casefold(), p[0])),
     })
@@ -285,6 +324,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="Use a local copy of the pinned CSV archive")
     parser.add_argument("--retrosheet-archive", type=Path, help="Use a local copy of the pinned Retrosheet CSV archive")
+    parser.add_argument("--war-file", type=Path, help="Use an authorized local copy of the pinned historical WAR CSV")
+    parser.add_argument("--skip-war", action="store_true", help="Skip optional historical blended WAR")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="frontofficeiq-") as tempdir:
@@ -294,9 +335,18 @@ def main():
         retro_archive = args.retrosheet_archive or Path(tempdir) / "retrosheet.zip"
         if args.retrosheet_archive is None:
             fetch(retrosheet.URL, retro_archive)
+        war_archive = None
+        if not args.skip_war:
+            war_archive = args.war_file or Path(tempdir) / "blended-war.csv"
+            if args.war_file is None:
+                try:
+                    fetch(blended_war.URL, war_archive)
+                except (OSError, ValueError) as exc:
+                    print(f"Optional blended WAR download unavailable: {exc}")
+                    war_archive = None
         with ZipFile(args.archive or fetched) as archive:
             built = Path(tempdir) / "baseball"
-            generate(archive, built, retro_archive)
+            generate(archive, built, retro_archive, war_archive)
         # Retain the prior build when source validation fails.
         args.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(built, args.output, dirs_exist_ok=True)

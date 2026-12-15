@@ -18,7 +18,7 @@ function players(v, max) {
 }
 
 function weights(v, role) {
-  return record(v) && Object.keys(v).length <= 5 && Object.entries(v).every(
+  return record(v) && Object.keys(v).length <= Object.keys(MODEL_METRICS[role] ?? {}).length && Object.entries(v).every(
     ([key, weight]) => Object.hasOwn(MODEL_METRICS[role], key) && integer(weight, 0, 100)
   ) && Object.values(v).some(weight => weight > 0);
 }

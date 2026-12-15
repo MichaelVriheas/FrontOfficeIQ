@@ -4,17 +4,21 @@ export const BAT_METRICS = [
   ['bb', 'BB', 'count'], ['so', 'SO', 'count'], ['rbi', 'RBI', 'count'], ['sb', 'SB', 'count'], ['avg', 'AVG', 'slash'], ['obp', 'OBP', 'slash'],
   ['slg', 'SLG', 'slash'], ['ops', 'OPS', 'slash'], ['iso', 'ISO', 'slash'], ['babip', 'BABIP', 'slash'],
   ['bb_rate', 'BB%', 'pct'], ['k_rate', 'K%', 'pct'],
+  ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
+  ['1b','1B','count'], ['tb','TB','count'], ['ibb','IBB','count'], ['hbp','HBP','count'], ['sf','SF','count'], ['sh','SH','count'], ['gidp','GIDP','count'], ['cs','CS','count'], ['sb_rate','SB%','pct'], ['bb_k','BB/K','rate'], ['hr_rate','HR/PA','pct'], ['rc_basic','RC (basic)','rate'], ['woba','wOBA','slash'], ['wraa','wRAA','rate'], ['wrc','wRC','rate'], ['ops_index','OPS index (no park adj.)','index'], ['wrc_index','wRC index (no park adj.)','index'],
 ];
 export const PITCH_METRICS = [
   ['ipouts', 'IP', 'innings'], ['g', 'G', 'count'], ['gs', 'GS', 'count'], ['w', 'W', 'count'],
   ['l', 'L', 'count'], ['sv', 'SV', 'count'], ['so', 'SO', 'count'], ['bb', 'BB', 'count'],
   ['era', 'ERA', 'rate'], ['fip', 'FIP', 'rate'], ['whip', 'WHIP', 'rate'], ['kbb_rate', 'K−BB%', 'pct'],
+  ['jb_war','JB WAR (est.)','rate'], ['jb_war162','JB WAR/162','rate'],
+  ['h','H','count'], ['r','R','count'], ['er','ER','count'], ['hr','HR','count'], ['hbp','HBP','count'], ['ibb','IBB','count'], ['bfp','BF','count'], ['wp','WP','count'], ['bk','BK','count'], ['k9','K/9','rate'], ['bb9','BB/9','rate'], ['hr9','HR/9','rate'], ['h9','H/9','rate'], ['k_bb','K/BB','rate'], ['k_rate','K%','pct'], ['bb_rate','BB%','pct'], ['era_index','ERA index (no park adj.)','index'], ['fip_index','FIP index (no park adj.)','index'],
 ];
 export const MODEL_METRICS = {
-  bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR' },
-  pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO' },
+  bat: { ops: 'OPS', iso: 'ISO', bb_rate: 'BB%', k_rate: 'K%', hr: 'HR', jb_war:'JB WAR (est.)', woba:'wOBA', wraa:'wRAA', wrc:'wRC', ops_index:'OPS index', wrc_index:'wRC index', sb_rate:'SB%', bb_k:'BB/K', hr_rate:'HR/PA' },
+  pitch: { era: 'ERA', fip: 'FIP', whip: 'WHIP', kbb_rate: 'K−BB%', so: 'SO', jb_war:'JB WAR (est.)', k9:'K/9', bb9:'BB/9', hr9:'HR/9', h9:'H/9', k_bb:'K/BB', k_rate:'K%', bb_rate:'BB%', era_index:'ERA index', fip_index:'FIP index' },
 };
-const LOWER_IS_BETTER = new Set(['era', 'fip', 'whip', 'k_rate']);
+const lowerIsBetter = (role,key) => role==='bat' ? key==='k_rate' : ['era','fip','whip','bb_rate','bb9','hr9','h9','era_index','fip_index'].includes(key);
 export const LINEUP_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
 export const TAX_THRESHOLDS = { 2022: 230e6, 2023: 233e6, 2024: 237e6, 2025: 241e6, 2026: 244e6 };
 
@@ -56,7 +60,7 @@ export function scorePlayers(players, model) {
   const totalWeight = metrics.reduce((total, [key]) => total + weights[key], 0);
   const percentiles = new Map();
   for (const [key] of metrics) {
-    const direction = LOWER_IS_BETTER.has(key) ? -1 : 1;
+    const direction = lowerIsBetter(role,key) ? -1 : 1;
     const sorted = pool.map(player => [player[role][key], player.id]).sort((a, b) => direction * (a[0] - b[0]));
     const ranks = new Map();
     for (let i = 0; i < sorted.length;) {
@@ -140,13 +144,24 @@ export function summarizePeriod(career, role, from, to) {
       ? ratio(sum('h') - sum('hr'), sum('ab') - sum('so') - sum('hr') + sum('sf')) : null;
     stats.bb_rate = ratio(sum('bb'), sum('pa'));
     stats.k_rate = ratio(sum('so'), sum('pa'));
+    stats['1b']=value('h','2b','3b','hr')?sum('h')-sum('2b')-sum('3b')-sum('hr'):null;
+    stats.tb=bases;
+    stats.sb_rate=value('sb','cs')?ratio(sum('sb'),sum('sb')+sum('cs')):null;
+    stats.bb_k=ratio(sum('bb'),sum('so'));
+    stats.hr_rate=ratio(sum('hr'),sum('pa'));
+    stats.rc_basic=value('h','bb','ab')&&bases!==null?ratio((sum('h')+sum('bb'))*bases,sum('ab')+sum('bb')):null;
+    stats.woba=ratio(sum('woba_num'),sum('woba_den'));
+    stats.wraa=sum('wraa');stats.wrc=sum('wrc');
   } else {
     stats.era = value('er') ? ratio(27 * sum('er'), sum('ipouts')) : null;
     stats.whip = value('bb', 'h') ? ratio(3 * (sum('bb') + sum('h')), sum('ipouts')) : null;
     stats.kbb_rate = value('so', 'bb') ? ratio(sum('so') - sum('bb'), sum('bfp')) : null;
+    for(const [raw,k] of [['so','k9'],['bb','bb9'],['hr','hr9'],['h','h9']]) stats[k]=value(raw)?ratio(27*sum(raw),sum('ipouts')):null;
+    stats.k_bb=ratio(sum('so'),sum('bb'));stats.k_rate=ratio(sum('so'),sum('bfp'));stats.bb_rate=ratio(sum('bb'),sum('bfp'));
     const eligible = samples.filter(sample => sample.ipouts !== 0);
     stats.fip = eligible.every(sample => Number.isFinite(sample.fip) && Number.isFinite(sample.ipouts))
       ? ratio(eligible.reduce((total, sample) => total + sample.fip * sample.ipouts, 0), sum('ipouts')) : null;
   }
+  stats.jb_war=sum('jb_war'); // additive, but only across complete recorded seasons
   return { stats, years: seasons.map(s => s.year), clubs: [...new Set(seasons.flatMap(s => Object.keys(s.clubs)))] };
 }

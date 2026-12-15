@@ -11,8 +11,8 @@ const $ = selector => document.querySelector(selector);
 const views = new Set(['overview', 'saved', 'players', 'compare', 'valuation', 'clubs', 'club', 'scenario', 'finance', 'sources', 'settings']);
 const DB = defaults();
 const comparisonColumns = {
-  bat: BAT_METRICS.filter(([key]) => ['pa', 'hr', 'avg', 'obp', 'slg', 'ops', 'iso'].includes(key)).map(([key]) => key),
-  pitch: PITCH_METRICS.filter(([key]) => ['ipouts', 'gs', 'so', 'era', 'whip', 'kbb_rate'].includes(key)).map(([key]) => key),
+  bat: BAT_METRICS.filter(([key]) => ['pa', 'hr', 'avg', 'obp', 'slg', 'ops', 'iso', 'woba', 'wraa', 'ops_index'].includes(key)).map(([key]) => key),
+  pitch: PITCH_METRICS.filter(([key]) => ['ipouts', 'gs', 'so', 'era', 'fip', 'whip', 'kbb_rate', 'k9', 'era_index'].includes(key)).map(([key]) => key),
 };
 const dataCache = new Map();
 const working = new Map();
