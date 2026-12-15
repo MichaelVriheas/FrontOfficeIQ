@@ -1,12 +1,14 @@
-import { heading } from './ui.mjs';
+import { financialCoverageSummary } from './financial-reference.mjs';
+import { heading, h } from './ui.mjs';
 
 export function resources(index) {
   return heading('Data and methods', 'Coverage, formulas and MLB rule sources for the workspace.') + `
     <div class="grid">
     <section class="panel"><h2>Data coverage</h2>
       <p><a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a>, 2025 edition. Copyright 1996–2025 by SABR, via Sean Lahman. FrontOfficeIQ’s adapted data is shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
-      <p>Regular-season statistics cover ${index.seasons[0]}–${index.seasons.at(-1)}. Coverage includes the AL, NL and historical AA, UA, PL, FL and NA. The source’s separately licensed Negro Leagues records are outside this release. Salary records cover ${index.salarySeasons[0]}–${index.salarySeasons.at(-1)}.</p>
+      <p>Regular-season statistics cover ${index.seasons[0]}–${index.seasons.at(-1)}. Coverage includes the AL, NL and historical AA, UA, PL, FL and NA. The source’s separately licensed Negro Leagues records are outside this release. Lahman salary records cover ${index.salarySeasons[0]}–${index.salarySeasons.at(-1)}.</p>
       <p>2026 statistics, defensive box scores and dated game appearances come from the <a href="https://www.retrosheet.org/fall2026release.html">December 11, 2026 Retrosheet release</a>. The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
+      <p>Additional salary snapshots: ${h(financialCoverageSummary())}. Published observations do not represent complete payrolls or legal roster membership. <a href="https://www.spotrac.com/mlb/">Spotrac financial research</a>.</p>
       <p>Season records aggregate supported team stints. Club associations show teams played for. A dash means an input is missing or the denominator is zero. Zero remains a recorded value.</p>
     </section>
     <section class="panel"><h2>Statistical formulas</h2>

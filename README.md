@@ -21,7 +21,7 @@ The `frontofficeiq` Worker serves the static build in `public`. Its Git integrat
 
 ## Coverage
 
-- Regular-season data from SABR (1871–2025) and Retrosheet (2026), with reported salary rows from 1985–2016.
+- Regular-season data from SABR (1871–2025) and Retrosheet (2026), with Lahman salary rows from 1985–2016 plus selected 2026 AP compensation and individual contracts. The build attempts optional 2019/2024 educational salary snapshots; Data and methods reports the actual matched coverage.
 - The lineup tool uses recorded season participation. Transaction proposals remain drafts when verification requires additional eligibility, contract or roster records.
 - The site uses user-supplied financial inputs and keeps cash payroll, CBT payroll and estimated tax distinct.
 - The source data builds locally from a pinned CSV release and is deployed as indexed static assets.

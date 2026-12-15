@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reportedPayroll,payrollText,reportedCBT,reportedTax,playerFinancialSummary,playerSalaryPanel,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
+import { reportedPayroll,payrollText,reportedCBT,reportedTax,playerFinancialSummary,playerSalaryPanel,installFinancialDataset,financialCoverageSummary,parseLedger,mergeLedger,ledgerCSV,HEADERS } from '../public/workspace/financial-reference.mjs';
 const header=HEADERS.join(',');
 const line='ohtansh01,LAN,2027,guaranteed_cash,2000000,https://example.com/report';
 test('reported team observations distinguish years and precision',()=>{
@@ -48,4 +48,16 @@ test('historic salary survives without any contract; missing never becomes zero'
  assert.equal(playerFinancialSummary(c,2000,[]).selected[0].amount,123456);
  assert.equal(playerFinancialSummary(c,2001,[]).selected.length,0);
  assert.match(playerSalaryPanel(c,2001),/No sourced salary for 2001/);
+});
+
+test('installed snapshot appears in a profile without changing historical salary or cash',()=>{
+ const row={player_id:'example01',club:'NYA',year:2026,kind:'opening_day_compensation',amount:900000,source:'https://example.com/report'};
+ installFinancialDataset({version:1,records:[row],coverage:[{year:2026,input:1,matched:1,status:'partial'}],contracts:[]},new Map([['example01','Example']]));
+ const c={id:'example01',name:'Example',seasons:[{year:2026,salary:{}}]};
+ const result=playerFinancialSummary(c,2026,[]);
+ assert.equal(result.selected[0].amount,900000);
+ assert.equal(result.selected[0].kind,'opening_day_compensation');
+ assert.match(financialCoverageSummary(),/2026: 1 \/ 1/);
+ assert.match(playerSalaryPanel(c,2026),/\$900,000/);
+ installFinancialDataset({version:1,records:[],coverage:[]},new Set());
 });

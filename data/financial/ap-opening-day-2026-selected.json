@@ -1,0 +1,1496 @@
+{
+  "year": 2026,
+  "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires",
+  "supplement": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries",
+  "description": "Selected factual compensation observations from AP opening-day reporting; not all 942 players. Some deferred amounts are discounted. Includes prorated signing bonuses and guaranteed income; not cash salary or CBT.",
+  "rows": [
+    {
+      "name": "Luis Severino",
+      "club": "Athletics",
+      "amount": 25000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jeff McNeil",
+      "club": "Athletics",
+      "amount": 16250000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jeffrey Springs",
+      "club": "Athletics",
+      "amount": 10500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Brent Rooker",
+      "club": "Athletics",
+      "amount": 8000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Aaron Civale",
+      "club": "Athletics",
+      "amount": 6000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Shea Langeliers",
+      "club": "Athletics",
+      "amount": 5250000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Lawrence Butler",
+      "club": "Athletics",
+      "amount": 3678571,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Tyler Soderstrom",
+      "club": "Athletics",
+      "amount": 1428571,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jacob Wilson",
+      "club": "Athletics",
+      "amount": 1428571,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Nick Kurtz",
+      "club": "Athletics",
+      "amount": 785000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Pete Alonso",
+      "club": "Orioles",
+      "amount": 21000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Chris Bassitt",
+      "club": "Orioles",
+      "amount": 18500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Tyler O’Neill",
+      "club": "Orioles",
+      "amount": 16500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ryan Helsley",
+      "club": "Orioles",
+      "amount": 14000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Taylor Ward",
+      "club": "Orioles",
+      "amount": 12175000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Gunnar Henderson",
+      "club": "Orioles",
+      "amount": 8500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Adley Rutschman",
+      "club": "Orioles",
+      "amount": 7250000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ryan Mountcastle",
+      "club": "Orioles",
+      "amount": 6787000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Colton Cowser",
+      "club": "Orioles",
+      "amount": 801500,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jackson Holliday",
+      "club": "Orioles",
+      "amount": 802200,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Sonny Gray",
+      "club": "Red Sox",
+      "amount": 31000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Trevor Story",
+      "club": "Red Sox",
+      "amount": 25000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Garrett Crochet",
+      "club": "Red Sox",
+      "amount": 24800000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Masataka Yoshida",
+      "club": "Red Sox",
+      "amount": 18600000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Willson Contreras",
+      "club": "Red Sox",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jarren Duran",
+      "club": "Red Sox",
+      "amount": 7700000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ranger Suarez",
+      "club": "Red Sox",
+      "amount": 7600000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Roman Anthony",
+      "club": "Red Sox",
+      "amount": 2625000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ceddanne Rafaela",
+      "club": "Red Sox",
+      "amount": 2250000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Wilyer Abreu",
+      "club": "Red Sox",
+      "amount": 810000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Marcelo Mayer",
+      "club": "Red Sox",
+      "amount": 783500,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Andrew Benintendi",
+      "club": "White Sox",
+      "amount": 17100000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Munetaka Murakami",
+      "club": "White Sox",
+      "amount": 16500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jordan Hicks",
+      "club": "White Sox",
+      "amount": 12500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Seranthony Domínguez",
+      "club": "White Sox",
+      "amount": 7500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Austin Hays",
+      "club": "White Sox",
+      "amount": 5000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Colson Montgomery",
+      "club": "White Sox",
+      "amount": 798500,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Kyle Teel",
+      "club": "White Sox",
+      "amount": 788050,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Miguel Vargas",
+      "club": "White Sox",
+      "amount": 805700,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "José Ramírez",
+      "club": "Guardians",
+      "amount": 18356582,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Steven Kwan",
+      "club": "Guardians",
+      "amount": 7725000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Tanner Bibee",
+      "club": "Guardians",
+      "amount": 4400000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Bo Naylor",
+      "club": "Guardians",
+      "amount": 824900,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cade Smith",
+      "club": "Guardians",
+      "amount": 824600,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Gavin Williams",
+      "club": "Guardians",
+      "amount": 822200,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Kyle Manzardo",
+      "club": "Guardians",
+      "amount": 798300,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Chase DeLauter",
+      "club": "Guardians",
+      "amount": 780000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Tarik Skubal",
+      "club": "Tigers",
+      "amount": 32000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Javier Báez",
+      "club": "Tigers",
+      "amount": 24000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Framber Valdez",
+      "club": "Tigers",
+      "amount": 22702360,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Gleyber Torres",
+      "club": "Tigers",
+      "amount": 22025000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jack Flaherty",
+      "club": "Tigers",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Riley Greene",
+      "club": "Tigers",
+      "amount": 5000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Colt Keith",
+      "club": "Tigers",
+      "amount": 4333333,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Spencer Torkelson",
+      "club": "Tigers",
+      "amount": 4075000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Dillon Dingler",
+      "club": "Tigers",
+      "amount": 834900,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Kevin McGonigle",
+      "club": "Tigers",
+      "amount": 780000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jose Altuve",
+      "club": "Astros",
+      "amount": 33000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Carlos Correa",
+      "club": "Astros",
+      "amount": 32833333,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Yordan Alvarez",
+      "club": "Astros",
+      "amount": 26833333,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cristian Javier",
+      "club": "Astros",
+      "amount": 21400000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Christian Walker",
+      "club": "Astros",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Josh Hader",
+      "club": "Astros",
+      "amount": 19000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jeremy Peña",
+      "club": "Astros",
+      "amount": 9475000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Hunter Brown",
+      "club": "Astros",
+      "amount": 5710000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Yainer Diaz",
+      "club": "Astros",
+      "amount": 4500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cam Smith",
+      "club": "Astros",
+      "amount": 809900,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Seth Lugo",
+      "club": "Royals",
+      "amount": 21500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Michael Wacha",
+      "club": "Royals",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Bobby Witt Jr.",
+      "club": "Royals",
+      "amount": 14111111,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Salvador Perez",
+      "club": "Royals",
+      "amount": 10382316,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cole Ragans",
+      "club": "Royals",
+      "amount": 4583333,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Vinnie Pasquantino",
+      "club": "Royals",
+      "amount": 4200000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Maikel Garcia",
+      "club": "Royals",
+      "amount": 4200000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jac Caglianone",
+      "club": "Royals",
+      "amount": 784000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Mike Trout",
+      "club": "Angels",
+      "amount": 37116667,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Anthony Rendon",
+      "club": "Angels",
+      "amount": 35265106,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Yusei Kikuchi",
+      "club": "Angels",
+      "amount": 21000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jorge Soler",
+      "club": "Angels",
+      "amount": 16000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jo Adell",
+      "club": "Angels",
+      "amount": 5200000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Zach Neto",
+      "club": "Angels",
+      "amount": 4150000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "José Soriano",
+      "club": "Angels",
+      "amount": 2900000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Logan O’Hoppe",
+      "club": "Angels",
+      "amount": 2625000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Nolan Schanuel",
+      "club": "Angels",
+      "amount": 810000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Pablo López",
+      "club": "Twins",
+      "amount": 21750000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Byron Buxton",
+      "club": "Twins",
+      "amount": 15142857,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ryan Jeffers",
+      "club": "Twins",
+      "amount": 6700000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Joe Ryan",
+      "club": "Twins",
+      "amount": 6100000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Josh Bell",
+      "club": "Twins",
+      "amount": 5750000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Royce Lewis",
+      "club": "Twins",
+      "amount": 2850000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Taj Bradley",
+      "club": "Twins",
+      "amount": 802050,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Brooks Lee",
+      "club": "Twins",
+      "amount": 793050,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Aaron Judge",
+      "club": "Yankees",
+      "amount": 40000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Gerrit Cole",
+      "club": "Yankees",
+      "amount": 36000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Giancarlo Stanton",
+      "club": "Yankees",
+      "amount": 29000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Carlos Rodón",
+      "club": "Yankees",
+      "amount": 27833333,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Trent Grisham",
+      "club": "Yankees",
+      "amount": 22025000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Max Fried",
+      "club": "Yankees",
+      "amount": 14500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jazz Chisholm Jr.",
+      "club": "Yankees",
+      "amount": 10200000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "David Bednar",
+      "club": "Yankees",
+      "amount": 9000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Camilo Doval",
+      "club": "Yankees",
+      "amount": 6100000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Anthony Volpe",
+      "club": "Yankees",
+      "amount": 3475000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Austin Wells",
+      "club": "Yankees",
+      "amount": 866200,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ben Rice",
+      "club": "Yankees",
+      "amount": 845800,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cam Schlittler",
+      "club": "Yankees",
+      "amount": 801425,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Luis Castillo",
+      "club": "Mariners",
+      "amount": 24150000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Julio Rodríguez",
+      "club": "Mariners",
+      "amount": 20185714,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Randy Arozarena",
+      "club": "Mariners",
+      "amount": 15650000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cal Raleigh",
+      "club": "Mariners",
+      "amount": 12666667,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "J.P. Crawford",
+      "club": "Mariners",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Josh Naylor",
+      "club": "Mariners",
+      "amount": 11300000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Logan Gilbert",
+      "club": "Mariners",
+      "amount": 10927000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "George Kirby",
+      "club": "Mariners",
+      "amount": 6550000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Bryan Woo",
+      "club": "Mariners",
+      "amount": 831600,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Cole Young",
+      "club": "Mariners",
+      "amount": 786100,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Yandy Díaz",
+      "club": "Rays",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Nick Martinez",
+      "club": "Rays",
+      "amount": 9000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Shane McClanahan",
+      "club": "Rays",
+      "amount": 3600000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Ryan Pepiot",
+      "club": "Rays",
+      "amount": 3025000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jonathan Aranda",
+      "club": "Rays",
+      "amount": 796400,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Junior Caminero",
+      "club": "Rays",
+      "amount": 794800,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Chandler Simpson",
+      "club": "Rays",
+      "amount": 785100,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Jacob deGrom",
+      "club": "Rangers",
+      "amount": 38000000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Corey Seager",
+      "club": "Rangers",
+      "amount": 31500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Nathan Eovaldi",
+      "club": "Rangers",
+      "amount": 28536643,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Brandon Nimmo",
+      "club": "Rangers",
+      "amount": 20500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Joc Pederson",
+      "club": "Rangers",
+      "amount": 18500000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "MacKenzie Gore",
+      "club": "Rangers",
+      "amount": 5600000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Josh Jung",
+      "club": "Rangers",
+      "amount": 2900000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Wyatt Langford",
+      "club": "Rangers",
+      "amount": 805000,
+      "source": "https://www.thescore.com/mlb/news/3518598/2026-major-league-baseball-salaries"
+    },
+    {
+      "name": "Vladimir Guerrero Jr.",
+      "club": "Blue Jays",
+      "amount": 40214286,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "George Springer",
+      "club": "Blue Jays",
+      "amount": 24166667,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kevin Gausman",
+      "club": "Blue Jays",
+      "amount": 23000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Dylan Cease",
+      "club": "Blue Jays",
+      "amount": 20759455,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "José Berríos",
+      "club": "Blue Jays",
+      "amount": 19000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Shane Bieber",
+      "club": "Blue Jays",
+      "amount": 16000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Andrés Giménez",
+      "club": "Blue Jays",
+      "amount": 15571429,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Daulton Varsho",
+      "club": "Blue Jays",
+      "amount": 10750000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Alejandro Kirk",
+      "club": "Blue Jays",
+      "amount": 8700000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kazuma Okamoto",
+      "club": "Blue Jays",
+      "amount": 8250000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Corbin Burnes",
+      "club": "Diamondbacks",
+      "amount": 30790069,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Nolan Arenado",
+      "club": "Diamondbacks",
+      "amount": 24397716,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Eduardo Rodriguez",
+      "club": "Diamondbacks",
+      "amount": 21000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Merrill Kelly",
+      "club": "Diamondbacks",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Zac Gallen",
+      "club": "Diamondbacks",
+      "amount": 16197436,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ketel Marte",
+      "club": "Diamondbacks",
+      "amount": 13133568,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Corbin Carroll",
+      "club": "Diamondbacks",
+      "amount": 10625000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Geraldo Perdomo",
+      "club": "Diamondbacks",
+      "amount": 6250000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Matt Olson",
+      "club": "Braves",
+      "amount": 22000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Austin Riley",
+      "club": "Braves",
+      "amount": 22000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ha-Seong Kim",
+      "club": "Braves",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Spencer Strider",
+      "club": "Braves",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Chris Sale",
+      "club": "Braves",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ronald Acuña Jr.",
+      "club": "Braves",
+      "amount": 17000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Sean Murphy",
+      "club": "Braves",
+      "amount": 15000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Michael Harris II",
+      "club": "Braves",
+      "amount": 8000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ozzie Albies",
+      "club": "Braves",
+      "amount": 7000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Dansby Swanson",
+      "club": "Cubs",
+      "amount": 28000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Alex Bregman",
+      "club": "Cubs",
+      "amount": 26246000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Shota Imanaga",
+      "club": "Cubs",
+      "amount": 22025000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ian Happ",
+      "club": "Cubs",
+      "amount": 19000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Seiya Suzuki",
+      "club": "Cubs",
+      "amount": 19000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jameson Taillon",
+      "club": "Cubs",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Matt Boyd",
+      "club": "Cubs",
+      "amount": 17000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Nico Hoerner",
+      "club": "Cubs",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Justin Steele",
+      "club": "Cubs",
+      "amount": 6775000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Eugenio Suárez",
+      "club": "Reds",
+      "amount": 15000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Brady Singer",
+      "club": "Reds",
+      "amount": 12750000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Emilio Pagán",
+      "club": "Reds",
+      "amount": 10000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Hunter Greene",
+      "club": "Reds",
+      "amount": 8333333,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ke’Bryan Hayes",
+      "club": "Reds",
+      "amount": 7000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Tyler Stephenson",
+      "club": "Reds",
+      "amount": 6800000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kris Bryant",
+      "club": "Rockies",
+      "amount": 27000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kyle Freeland",
+      "club": "Rockies",
+      "amount": 16000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Antonio Senzatela",
+      "club": "Rockies",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Michael Lorenzen",
+      "club": "Rockies",
+      "amount": 7750000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jose Quintana",
+      "club": "Rockies",
+      "amount": 6000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kyle Tucker",
+      "club": "Dodgers",
+      "amount": 33000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Tyler Glasnow",
+      "club": "Dodgers",
+      "amount": 32500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Shohei Ohtani",
+      "club": "Dodgers",
+      "amount": 28206684,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Blake Snell",
+      "club": "Dodgers",
+      "amount": 27152056,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Mookie Betts",
+      "club": "Dodgers",
+      "amount": 25152472,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Freddie Freeman",
+      "club": "Dodgers",
+      "amount": 22822880,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Yoshinobu Yamamoto",
+      "club": "Dodgers",
+      "amount": 16166667,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Teoscar Hernández",
+      "club": "Dodgers",
+      "amount": 15489620,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Edwin Díaz",
+      "club": "Dodgers",
+      "amount": 14010144,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Will Smith",
+      "club": "Dodgers",
+      "amount": 12576124,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Tanner Scott",
+      "club": "Dodgers",
+      "amount": 12266110,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Tommy Edman",
+      "club": "Dodgers",
+      "amount": 12090792,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Evan Phillips",
+      "club": "Dodgers",
+      "amount": 6500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Sandy Alcantara",
+      "club": "Marlins",
+      "amount": 17300000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Pete Fairbanks",
+      "club": "Marlins",
+      "amount": 13000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Christian Yelich",
+      "club": "Brewers",
+      "amount": 24032249,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Brandon Woodruff",
+      "club": "Brewers",
+      "amount": 22025000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "William Contreras",
+      "club": "Brewers",
+      "amount": 9400000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Andrew Vaughn",
+      "club": "Brewers",
+      "amount": 7650000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jackson Chourio",
+      "club": "Brewers",
+      "amount": 7250000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Aaron Ashby",
+      "club": "Brewers",
+      "amount": 5700000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Bo Bichette",
+      "club": "Mets",
+      "amount": 42000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Francisco Lindor",
+      "club": "Mets",
+      "amount": 32477639,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Marcus Semien",
+      "club": "Mets",
+      "amount": 26000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Luis Robert Jr.",
+      "club": "Mets",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Sean Manaea",
+      "club": "Mets",
+      "amount": 19680090,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jorge Polanco",
+      "club": "Mets",
+      "amount": 17000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Devin Williams",
+      "club": "Mets",
+      "amount": 14117091,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kodai Senga",
+      "club": "Mets",
+      "amount": 14000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Clay Holmes",
+      "club": "Mets",
+      "amount": 13000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Freddy Peralta",
+      "club": "Mets",
+      "amount": 8000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Zack Wheeler",
+      "club": "Phillies",
+      "amount": 42000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Bryce Harper",
+      "club": "Phillies",
+      "amount": 27538462,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Trea Turner",
+      "club": "Phillies",
+      "amount": 27272727,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Aaron Nola",
+      "club": "Phillies",
+      "amount": 24571428,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Kyle Schwarber",
+      "club": "Phillies",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Taijuan Walker",
+      "club": "Phillies",
+      "amount": 18000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "J.T. Realmuto",
+      "club": "Phillies",
+      "amount": 15000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jesús Luzardo",
+      "club": "Phillies",
+      "amount": 11000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Alec Bohm",
+      "club": "Phillies",
+      "amount": 10200000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Adolis García",
+      "club": "Phillies",
+      "amount": 10000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jhoan Duran",
+      "club": "Phillies",
+      "amount": 7500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Bryson Stott",
+      "club": "Phillies",
+      "amount": 5900000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Mitch Keller",
+      "club": "Pirates",
+      "amount": 16911500,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Bryan Reynolds",
+      "club": "Pirates",
+      "amount": 14250000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ryan O’Hearn",
+      "club": "Pirates",
+      "amount": 14000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Brandon Lowe",
+      "club": "Pirates",
+      "amount": 11500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Marcell Ozuna",
+      "club": "Pirates",
+      "amount": 10500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Gregory Soto",
+      "club": "Pirates",
+      "amount": 7750000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Xander Bogaerts",
+      "club": "Padres",
+      "amount": 25454545,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Manny Machado",
+      "club": "Padres",
+      "amount": 25090909,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Fernando Tatis Jr.",
+      "club": "Padres",
+      "amount": 20714286,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Nick Pivetta",
+      "club": "Padres",
+      "amount": 20500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Joe Musgrove",
+      "club": "Padres",
+      "amount": 20000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Michael King",
+      "club": "Padres",
+      "amount": 17000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jake Cronenworth",
+      "club": "Padres",
+      "amount": 12285714,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jason Adam",
+      "club": "Padres",
+      "amount": 6675000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Ramón Laureano",
+      "club": "Padres",
+      "amount": 6500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Rafael Devers",
+      "club": "Giants",
+      "amount": 25812708,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Matt Chapman",
+      "club": "Giants",
+      "amount": 25166667,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Robbie Ray",
+      "club": "Giants",
+      "amount": 25000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Jung Hoo Lee",
+      "club": "Giants",
+      "amount": 23250000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Logan Webb",
+      "club": "Giants",
+      "amount": 23000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Willy Adames",
+      "club": "Giants",
+      "amount": 13142857,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Luis Arraez",
+      "club": "Giants",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Tyler Mahle",
+      "club": "Giants",
+      "amount": 10000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Harrison Bader",
+      "club": "Giants",
+      "amount": 7500000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Adrian Houser",
+      "club": "Giants",
+      "amount": 7000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Dustin May",
+      "club": "Cardinals",
+      "amount": 12000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Trevor Williams",
+      "club": "Nationals",
+      "amount": 7000000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    },
+    {
+      "name": "Luis García Jr.",
+      "club": "Nationals",
+      "amount": 6875000,
+      "source": "https://www.thescore.com/mlb/news/3518600/2026-major-league-baseball-millionaires"
+    }
+  ]
+}

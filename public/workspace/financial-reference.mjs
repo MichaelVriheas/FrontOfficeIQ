@@ -91,8 +91,8 @@ export function payrollNote(year){
 }
 const KEY='frontofficeiq.financial-ledger.v1';
 export const HEADERS=['player_id','club','year','kind','amount','source'];
-const KINDS=['salary_rate','signing_bonus','performance_bonus','reported_compensation','guaranteed_cash','cbt_estimate','team_payroll','team_cbt','team_tax'];
-const LABELS={salary_rate:'Annual MLB salary rate',signing_bonus:'Signing bonus',performance_bonus:'Performance bonus',reported_compensation:'Reported compensation',guaranteed_cash:'Guaranteed cash',cbt_estimate:'Estimated player CBT',team_payroll:'Reported team payroll',team_cbt:'Team CBT payroll',team_tax:'Team tax bill'};
+const KINDS=['opening_day_compensation','opening_day_salary','salary_rate','signing_bonus','performance_bonus','reported_compensation','guaranteed_cash','cbt_estimate','team_payroll','team_cbt','team_tax'];
+const LABELS={opening_day_compensation:'AP opening-day compensation',opening_day_salary:'Opening-day reported salary (educational dataset)',salary_rate:'Annual MLB salary rate',signing_bonus:'Signing bonus',performance_bonus:'Performance bonus',reported_compensation:'Reported compensation',guaranteed_cash:'Guaranteed cash',cbt_estimate:'Estimated player CBT',team_payroll:'Reported team payroll',team_cbt:'Team CBT payroll',team_tax:'Team tax bill'};
 const key=r=>[r.player_id,r.club,r.year,r.kind].join('/');
 function validate(r){
  if(!r||!KINDS.includes(r.kind)||!/^([A-Z0-9]{2,4})$/.test(r.club)||!Number.isSafeInteger(r.year)||r.year<1871||r.year>2100||!Number.isSafeInteger(r.amount)||r.amount<0||r.amount>2e9)throw Error('Invalid club, year, financial type or dollar amount.');
@@ -146,35 +146,65 @@ export function mergeLedger(current,incoming){
 export function saveLedger(rows){localStorage.setItem(KEY,JSON.stringify(rows.map(validate)));}
 export function clearLedger(){localStorage.removeItem(KEY);}
 export function ledgerCSV(rows){return [HEADERS,...rows.map(r=>HEADERS.map(k=>r[k]))].map(r=>r.map(csvCell).join(',')).join('\r\n');}
+let additionalRecords=[], additionalCoverage=[], additionalContracts=[], contractCoverage=null, financialNames=new Map();
+export function installFinancialDataset(dataset,knownIds){
+ if(dataset?.version!==1||!Array.isArray(dataset.records)||!Array.isArray(dataset.coverage)||dataset.records.length>10000)throw Error('Invalid financial dataset');
+ const seen=new Set(), next=[];
+ for(const item of dataset.records){
+  const r=validate(item);
+  if(!['opening_day_compensation','opening_day_salary'].includes(r.kind)||!knownIds.has(r.player_id)||seen.has(key(r)))throw Error('Invalid financial observation');
+  seen.add(key(r));next.push(r);
+ }
+ const contractList=dataset.contracts??[];
+ if(!Array.isArray(contractList)||contractList.length>1000)throw Error('Invalid contract dataset');
+ const contractIds=new Set();
+ for(const r of contractList){
+  if(!Array.isArray(r)||r.length!==8||!knownIds.has(r[0])||contractIds.has(r[0])||typeof r[1]!=='string'||!Number.isSafeInteger(r[3])||!Number.isSafeInteger(r[4])||r[4]<r[3]||r[3]<1871||r[4]>2100||!Number.isSafeInteger(r[5])||r[5]<=0||r[5]>2e9||typeof r[6]!=='string')throw Error('Invalid contract summary');
+  validate({player_id:r[0],club:r[2],year:r[3],kind:'guaranteed_cash',amount:r[5],source:r[7]});
+  contractIds.add(r[0]);
+ }
+ financialNames=knownIds instanceof Map?new Map(knownIds):new Map();
+ additionalContracts=contractList;
+ contractCoverage=dataset.contractCoverage??null;
+ additionalRecords=next;
+ additionalCoverage=dataset.coverage.filter(c=>Number.isSafeInteger(c.year)&&Number.isSafeInteger(c.matched)&&Number.isSafeInteger(c.input)&&c.matched>=0&&c.matched<=c.input);
+}
+function publishedRecords(){
+ return [...SEED,...additionalRecords].map(r=>({...r,origin:'Published reference'}));
+}
+export function financialCoverageSummary(){
+ return additionalCoverage.length?additionalCoverage.map(c=>c.year+': '+c.matched+' / '+c.input+' matched ('+c.status+')').join(' · ')+(contractCoverage?' · Additional contracts: '+contractCoverage.matched+' / '+contractCoverage.input:''):'Expanded salary snapshot not loaded.';
+}
 function safeLocal(){try{return readLedger();}catch{return [];}}
 function allRecords(){
  // User values never overwrite published records; matching keys remain distinct.
- return [...SEED.map(r=>({...r,origin:'Published reference'})),...safeLocal().map(r=>({...r,origin:'User supplied — unverified'}))];
+ return [...publishedRecords(),...safeLocal().map(r=>({...r,origin:'User supplied — unverified'}))];
 }
 function sourceLink(r){return '<a href="'+h(r.source)+'" target="_blank" rel="noopener noreferrer">Source</a>';}
 function financialTable(rows){
- return table('Financial records',['Year','Club','Player ID','Measure','Amount','Origin','Evidence'],
- rows.map(r=>[h(r.year),h(r.club),h(r.player_id||'Team'),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
+ return table('Financial records',['Year','Club','Player','Measure','Amount','Origin','Evidence'],
+ rows.map(r=>[h(r.year),h(r.club),h(financialNames.get(r.player_id)??(r.player_id||'Team')),h(LABELS[r.kind]),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]));
 }
 
 // Keep original contract values, salary rates, cash, bonus and CBT measures distinct.
 export function playerFinancialSummary(career,year,localRecords){
  const normalize=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/jr$/,'');
- const contract=CONTRACTS.find(r=>r[0]===career.id&&normalize(r[1])===normalize(career.name));
+ const contract=[...additionalContracts,...CONTRACTS].find(r=>r[0]===career.id&&normalize(r[1])===normalize(career.name));
  const historical=(career.seasons??[]).flatMap(s=>Object.entries(s.salary??{}).filter(([,amount])=>Number.isFinite(amount)).map(([club,amount])=>({player_id:career.id,club,year:s.year,kind:'historical_salary',amount,origin:'SABR Lahman',source:'https://sabr.org/lahman-database/'})));
- const extra=(localRecords===undefined?allRecords():[...SEED.map(r=>({...r,origin:'Published reference'})),...localRecords.map(r=>({...r,origin:'User supplied — unverified'}))]).filter(r=>r.player_id===career.id);
+ const extra=(localRecords===undefined?allRecords():[...publishedRecords(),...localRecords.map(r=>({...r,origin:'User supplied — unverified'}))]).filter(r=>r.player_id===career.id);
  const records=[...historical,...extra].sort((a,b)=>a.year-b.year||a.kind.localeCompare(b.kind)||a.club.localeCompare(b.club));
- return {contract,records,selected:records.filter(r=>r.year===year&&['historical_salary','salary_rate','reported_compensation','guaranteed_cash'].includes(r.kind))};
+ return {contract,records,selected:records.filter(r=>r.year===year&&['historical_salary','salary_rate','reported_compensation','guaranteed_cash','opening_day_compensation','opening_day_salary'].includes(r.kind))};
 }
 export function playerSalaryPanel(career,year){
  const {contract,records,selected}=playerFinancialSummary(career,year);
  const salaryText=selected.length?selected.map(r=>'<p><strong>'+h(usd(r.amount))+'</strong> · '+h(LABELS[r.kind]??'Historical reported salary')+' · '+h(r.club)+' · '+h(r.origin)+' · '+sourceLink(r)+'</p>').join(''):'<p class="muted">No sourced salary for '+h(year)+'.</p>';
- const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>'+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
+ const contractText=contract?'<div class="metrics"><div class="metric"><dt>Original contract</dt><dd>'+usd(contract[5])+'</dd></div><div class="metric"><dt>Contract seasons</dt><dd>'+h(contract[3])+'–'+h(contract[4])+'</dd></div><div class="metric"><dt>Nominal AAV</dt><dd>'+usd(contract[5]/(contract[4]-contract[3]+1))+'</dd></div></div><p>Signing club: '+h(contract[2])+' · '+h(contract[6])+' <a href="'+h(contract[7])+'">Contract source</a>.</p>':'<p class="muted">Contract terms not yet available in this database.</p>';
  const research='https://www.baseball-reference.com/search/search.fcgi?search='+encodeURIComponent(career.name);
+ const spotrac='https://www.google.com/search?q='+encodeURIComponent('site:spotrac.com/mlb '+career.name+' contract salary');
  const rows=records.map(r=>[h(r.year),h(r.club),h(LABELS[r.kind]??'Historical reported salary'),[usd(r.amount),'numeric'],h(r.origin),sourceLink(r)]);
  return '<section class="panel"><h3>Salary &amp; contract</h3><h4>'+h(year)+' financial information</h4>'+salaryText+contractText+
  (rows.length?'<details open><summary>Salary history &amp; payment schedule</summary>'+table('Salary and payment history',['Year','Club','Measure','Amount','Origin','Evidence'],rows)+'</details>':'')+
- '<p class="muted">Salary rates may be prorated; nominal AAV is not annual cash or CBT AAV. Original terms may not reflect later amendments. <a href="'+h(research)+'" target="_blank" rel="noopener noreferrer">Research this player’s financial history</a> · <a href="'+AP26+'">2026 AP salary list</a>.</p></section>';
+ '<p class="muted">Salary rates may be prorated; nominal AAV is not annual cash or CBT AAV. Original terms may not reflect later amendments. <a href="'+h(research)+'" target="_blank" rel="noopener noreferrer">Research this player’s financial history</a> · <a href="'+AP26+'">2026 AP salary list</a> · <a href="'+h(spotrac)+'" target="_blank" rel="noopener noreferrer">Find Spotrac contract</a>.</p></section>';
 }
 export function payrollPanel(team,year){
  const ref=reportedPayroll(team,year),cbt=reportedCBT(team,year),tax=reportedTax(team,year);
@@ -193,6 +223,7 @@ export function payrollPanel(team,year){
 export function financialSettings(){
  let count=0,error='';try{count=readLedger().length;}catch(e){error=e.message;}
  return '<section class="panel"><h2>Financial data ledger</h2><p class="muted">'+h(error||count+' local records. Imported amounts are user supplied and never treated as verified or merged with published figures.')+'</p>'+
+ '<p class="muted">Published coverage: '+h(financialCoverageSummary())+'</p>'+
  '<p>Import CSV with player ID (from profile), club code, year, kind, whole US dollars and HTTPS source. Leave player ID blank for team totals. Supported kinds: '+h(KINDS.join(', '))+'. Same-key local records are replaced only after confirmation.</p>'+
  '<label>Paste CSV<textarea id="financial-csv" rows="5" placeholder="'+h(HEADERS.join(','))+'"></textarea></label>'+
  '<label>Or choose a CSV file<input id="financial-file" type="file" accept=".csv,text/csv"></label>'+

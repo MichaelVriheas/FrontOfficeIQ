@@ -1,0 +1,146 @@
+[
+  {
+    "name": "Tarik Skubal",
+    "club": "Mets",
+    "start": 2027,
+    "end": 2035,
+    "total": 450000000,
+    "note": "Officially announced November 25, 2026; starts in 2027.",
+    "source": "https://www.mlb.com/mets/news/tarik-skubal-mets-contract"
+  },
+  {
+    "name": "Freddy Peralta",
+    "club": "Orioles",
+    "start": 2027,
+    "end": 2031,
+    "total": 125000000,
+    "note": "2027–31 agreement; announced November 2026.",
+    "source": "https://www.mlb.com/orioles/news/freddy-peralta-orioles-contract"
+  },
+  {
+    "name": "Kyle Tucker",
+    "club": "Dodgers",
+    "start": 2026,
+    "end": 2029,
+    "total": 240000000,
+    "note": "Original reported agreement; options and cash schedule not modeled.",
+    "source": "https://www.mlb.com/news/largest-contracts-in-mlb-history-c300060780"
+  },
+  {
+    "name": "Alex Bregman",
+    "club": "Cubs",
+    "start": 2026,
+    "end": 2030,
+    "total": 175000000,
+    "note": "Original reported agreement; cash timing not inferred.",
+    "source": "https://www.mlb.com/news/mlb-rumors-trades-and-signings?lctg=92591639"
+  },
+  {
+    "name": "Bo Bichette",
+    "club": "Mets",
+    "start": 2026,
+    "end": 2028,
+    "total": 126000000,
+    "note": "Original reported agreement; later option decisions not verified.",
+    "source": "https://www.mlb.com/news/mlb-rumors-trades-and-signings?lctg=92591639"
+  },
+  {
+    "name": "Pete Alonso",
+    "club": "Orioles",
+    "start": 2026,
+    "end": 2030,
+    "total": 155000000,
+    "note": "Original reported agreement.",
+    "source": "https://www.mlb.com/orioles/news/freddy-peralta-orioles-contract"
+  },
+  {
+    "name": "Dylan Cease",
+    "club": "Blue Jays",
+    "start": 2026,
+    "end": 2032,
+    "total": 210000000,
+    "note": "Original reported agreement.",
+    "source": "https://www.mlb.com/news/mlb-rumors-trades-and-signings?lctg=92591639"
+  },
+  {
+    "name": "Mike Trout",
+    "club": "Angels",
+    "start": 2019,
+    "end": 2030,
+    "total": 426500000,
+    "note": "New 12-year agreement incorporates the two remaining prior-contract years.",
+    "source": "https://www.mlb.com/news/largest-contract-extensions-in-mlb-history?sf257277361=1"
+  },
+  {
+    "name": "Yoshinobu Yamamoto",
+    "club": "Dodgers",
+    "start": 2024,
+    "end": 2035,
+    "total": 325000000,
+    "note": "Posting fee excluded from player contract value.",
+    "source": "https://www.mlb.com/dodgers/news/yoshinobu-yamamoto-dodgers-free-agent-deal"
+  },
+  {
+    "name": "Garrett Crochet",
+    "club": "Red Sox",
+    "start": 2026,
+    "end": 2031,
+    "total": 170000000,
+    "note": "Injury clause triggered in 2026; reported opt-out voided, 2032 team-option provision. Incentives excluded.",
+    "source": "https://www.mlb.com/news/garrett-crochet-contract-opt-out-voided-due-to-injury-stint"
+  },
+  {
+    "name": "Willy Adames",
+    "club": "Giants",
+    "start": 2025,
+    "end": 2031,
+    "total": 182000000,
+    "note": "Original agreement includes about $22M signing bonus.",
+    "source": "https://www.mlb.com/giants/news/willy-adames-giants-contract"
+  },
+  {
+    "name": "Freddie Freeman",
+    "club": "Dodgers",
+    "start": 2022,
+    "end": 2027,
+    "total": 162000000,
+    "note": "Original nominal agreement; not a cash schedule.",
+    "source": "https://www.mlb.com/news/freddie-freeman-dodgers-deal"
+  },
+  {
+    "name": "Corey Seager",
+    "club": "Rangers",
+    "start": 2022,
+    "end": 2031,
+    "total": 325000000,
+    "note": "Original agreement includes limited no-trade protection.",
+    "source": "https://www.mlb.com/rangers/news/corey-seager-rangers-deal?partnerId=it-20260423-16097607-mlb-1-A"
+  },
+  {
+    "name": "Cal Raleigh",
+    "club": "Mariners",
+    "start": 2025,
+    "end": 2030,
+    "total": 105000000,
+    "note": "2031 vesting player option is separate.",
+    "source": "https://www.mlb.com/mariners/news/cal-raleigh-mariners-extension?partnerId=it-20260111-14513752-mlb-1-A"
+  },
+  {
+    "name": "Matt Chapman",
+    "club": "Giants",
+    "start": 2025,
+    "end": 2030,
+    "total": 151000000,
+    "note": "Six-year extension signed September 2024.",
+    "source": "https://www.mlb.com/giants/news/matt-chapman-signs-6-year-deal-with-giants"
+  },
+  {
+    "name": "Rafael Devers",
+    "club": "Red Sox",
+    "start": 2024,
+    "end": 2033,
+    "total": 313500000,
+    "note": "Original extension signed with Boston; subsequently traded. Current cash allocation and retention not verified.",
+    "source": "https://www.mlb.com/news/largest-contract-extensions-in-mlb-history"
+  }
+]

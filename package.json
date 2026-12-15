@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "data": "python3 scripts/build_data.py",
+    "data": "python3 scripts/build_data.py && node scripts/build_financial_data.mjs",
     "dev": "wrangler dev",
     "db:local": "wrangler d1 migrations apply frontofficeiq --local",
     "test": "node --test tests/*.test.mjs",
