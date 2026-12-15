@@ -1,3 +1,4 @@
+import { financialSettings, tradeFinancialSummary, parseLedger, readLedger, mergeLedger, saveLedger, clearLedger, ledgerCSV, HEADERS } from './financial-reference.mjs';
 import { clearWorkspace, deleteWorkspaceEntry, loadWorkspace, parseWorkspaceBackup, restoreWorkspace, saveWorkspaceEntry } from './storage.mjs';
 import { BAT_METRICS, PITCH_METRICS, MODEL_METRICS, scorePlayers, summarizePeriod, transactionStatus } from './analysis.mjs';
 import { appearancePlayers, clubView, sourceCredit, comparisonHits, comparisonView, databaseResults, databaseView, defaultModel, defaults, exportPlayers, franchiseView, getMetrics, playerProfile, valuationView } from './research.mjs';
@@ -185,7 +186,7 @@ function settingsView() {
     option('dark', 'Dark', pref) + option('light', 'Light', pref) + '</select></label></section>' +
     '<section class="panel"><h2>Browser storage</h2><div class="actions">' +
     button('export-workspace', 'Export saved work') + button('import-workspace-dialog', 'Import backup') + button('clear-workspace-dialog', 'Clear saved work', '', 'danger') +
-    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>';
+    '<a class="button" href="/privacy.html">Privacy</a></div></section></div>' + financialSettings();
 }
 
 function render() {
@@ -358,7 +359,7 @@ function updateTradeParticipants(form) {
 
 function updateDraftStatus(form) {
   const result = transactionStatus(draftInputs(form));
-  $('#draft-status').innerHTML = '<p class="notice"><strong>' + h(result.status) + '</strong> · ' + h(result.reason) + '</p>';
+  $('#draft-status').innerHTML = '<p class="notice"><strong>' + h(result.status) + '</strong> · ' + h(result.reason) + '</p>' + tradeFinancialSummary(draftInputs(form),season);
 }
 
 function readModel() {
@@ -418,7 +419,7 @@ const actions = {
       .map(([club, players]) => '<p><strong>' + h(seasonTeam(club)?.name ?? club) + '</strong></p><ul>' +
         players.map(id => '<li>' + h(byName(id)) + '</li>').join('') + '</ul>').join('');
     openDialog(d.label || (d.player ? byName(d.player) : 'Transaction draft'), '<p><strong>' + h(result.status) +
-      '</strong> · ' + h(result.reason) + '</p>' + sides + '<p>' + h(d.note) + '</p>');
+      '</strong> · ' + h(result.reason) + '</p>' + sides + tradeFinancialSummary(d,season) + '<p>' + h(d.note) + '</p>');
   },
   'remove-draft': value => { currentScenario().payload.drafts.splice(Number(value), 1); render(); },
   'profile-acquisition': id => { open('scenario'); openDraft({ player: season.players.some(p => p.id === id) ? id : '', label: byName(id), kind: 'trade', from: '', to: team.id }); },
@@ -502,6 +503,18 @@ const actions = {
     render();
     toast('Saved entry deleted.');
   },
+  'financial-template': () => download('frontofficeiq-financial-template.csv', HEADERS.join(',')+'\r\n', 'text/csv;charset=utf-8'),
+  'financial-import': async () => {
+    const file=$('#financial-file').files[0];
+    if(file&&file.size>1500000)throw Error('CSV exceeds 1.5 MB.');
+    const raw=$('#financial-csv').value.trim() || (file?await file.text():'');
+    const records=parseLedger(raw,new Set(index.players.map(p=>p[0])));
+    const before=readLedger(), after=mergeLedger(before,records);
+    if(!window.confirm('Import '+records.length+' user-supplied financial records? Matching local keys will be replaced; published data is unchanged.'))return;
+    saveLedger(after);render();toast('Financial ledger saved: '+after.length+' records.');
+  },
+  'financial-export': () => download('frontofficeiq-financial-ledger.csv',ledgerCSV(readLedger()),'text/csv;charset=utf-8'),
+  'financial-clear': () => {if(window.confirm('Remove imported financial records from this browser? Published records are unchanged.')){clearLedger();render();toast('Local financial ledger cleared.');}},
   'export-workspace': () => {
     const saved = [...loadWorkspace().values()];
     download('frontofficeiq-workspace.json', JSON.stringify({ version: 1, entries: saved }, null, 2), 'application/json');

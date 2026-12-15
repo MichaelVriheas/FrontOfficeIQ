@@ -1,3 +1,4 @@
+import { payrollPanel } from './financial-reference.mjs';
 import { analyzeLineup, contractEstimate, LINEUP_POSITIONS, TAX_THRESHOLDS, taxEstimate, transactionStatus } from './analysis.mjs';
 import { button, h, heading, metrics, missing, option, stat, table, usd } from './ui.mjs';
 import { TRADE_SIDE_LIMIT } from './validation.mjs';
@@ -119,7 +120,7 @@ export function financeReport(f, team, year, players = []) {
   const rows = players.filter(player => Number.isFinite(player.salary[team.id]))
     .sort((a, b) => b.salary[team.id] - a.salary[team.id])
     .map(player => [button('profile', player.name, player.id, 'text'), [usd(player.salary[team.id]), 'numeric']]);
-  return metrics([
+  return payrollPanel(team,year) + metrics([
     ['Reported salary subtotal', team.salary ? usd(team.salary.total) : 'Unavailable'],
     ['Cash budget room', usd(room)], ['Estimated CBT charge', tax ? usd(tax.tax) : missing],
     ['Present contract surplus', contract ? usd(contract.presentSurplus) : missing],
